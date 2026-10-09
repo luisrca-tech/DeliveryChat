@@ -1,0 +1,19 @@
+---
+import { getLogoPublicSrc } from "../../lib/logoPublicSrc";
+import { getDocumentationUrl } from "../../lib/urls";
+---
+<header class="landing-header">
+  <div class="landing-container header-inner">
+    <a class="landing-brand" href="/" aria-label="DeliveryChat home">
+      <img src={getLogoPublicSrc()} alt="" width="600" height="328" />
+      <span>Delivery<span class="brand-chat">Chat</span><span class="brand-dot">.</span></span>
+    </a>
+    <nav class="landing-nav" aria-label="Main navigation">
+      <a href="#conversation-story">The experience</a>
+      <a href="#features">Capabilities</a>
+      <a href="#pricing">Plans</a>
+      <a href={getDocumentationUrl()}>Docs <span aria-hidden="true">↗</span></a>
+    </nav>
+    <a href="#live-demo" data-open-demo class="landing-button button-small button-dark">Try it live <span aria-hidden="true">↗</span></a>
+  </div>
+</header>

@@ -1,0 +1,48 @@
+---
+import { StoryStage } from "./StoryStage";
+import "../../styles/cinematic.css";
+const signals = [
+  { avatar: "V", identity: "THE FIRST HELLO", text: "Hi. Can you help me find the right next step?", route: "VISITOR / CONNECTED" },
+  { avatar: "V", identity: "A VISITOR HAS A QUESTION", text: "Which option is right for my team?", route: "YOUR WEBSITE / YOUR CHAT" },
+  { avatar: "✦", identity: "AI ASSISTANT", text: "I can help with the information this team provided.", route: "AI RESPONSE / CLEARLY IDENTIFIED" },
+  { avatar: "T", identity: "YOUR HUMAN TEAM", text: "Hi, I’m here. Let’s find the right fit together.", route: "HUMAN CONNECTION / OPERATOR DASHBOARD" },
+  { avatar: "↗", identity: "YOUR NEXT CONVERSATION", text: "The story ends here. Your conversation starts below.", route: "LIVE DEMO / TRY IT YOURSELF" },
+];
+const acts = [
+  { label: "Connection", title: ["Every great", "connection", "starts here."], description: "Turn a first hello into a real conversation. Your website, AI assistance, and your team — connected with DeliveryChat.", detail: "A conversation. A whole new possibility." },
+  { label: "The visitor", title: ["One question.", "An open", "door."], description: "Meet people where their questions begin. An embedded chat that feels like part of your website, with your own identity.", detail: "Your website · Your identity · Their first hello" },
+  { label: "AI assistance", title: ["Give the", "conversation", "momentum."], description: "When enabled, your AI assistant answers with the context you provide. Clearly identified. Ready to help your visitors find their next step.", detail: "AI availability depends on your plan and settings." },
+  { label: "Your team", title: ["Technology", "with a", "human side."], description: "Visitors can request a human. Your team takes the conversation forward in the operator dashboard, keeping the connection personal.", detail: "A real team, on the other side." },
+  { label: "One conversation", title: ["Different sides.", "One", "conversation."], description: "From the first question to the human connection. See what DeliveryChat feels like in a real conversation.", detail: "The story was illustrative. The next conversation is real." },
+];
+---
+<section id="conversation-story" class="cinema-track" data-chapter="0" aria-label="The DeliveryChat experience">
+  <div class="cinema-stage">
+    <div class="cinema-atmosphere" aria-hidden="true"><div class="cinema-grid"></div><div class="cinema-glow"></div><span class="cinema-watermark">CONNECT</span></div>
+    <div class="cinema-topline"><span><i></i> DELIVERYCHAT / CONNECTED SYSTEM</span><div class="cinema-top-actions"><a href="#live-demo" data-open-demo>Skip to the live demo <span aria-hidden="true">↗</span></a></div></div>
+    <div class="cinema-world"><StoryStage client:load /></div>
+    <div class="cinema-signal" aria-hidden="true">{signals.map((signal, index) => <div class="signal-state" data-signal={index}><div class="signal-top"><span class="signal-avatar">{signal.avatar}</span><span>{signal.identity}<small>Illustrative conversation</small></span><span class="signal-indicator"></span></div><p>{signal.text}</p><div class="signal-route"><span>{signal.route}</span></div></div>)}</div>
+    <div class="cinema-copy">
+      {acts.map((act, index) => <article id={`cinema-act-${index}`} class="cinema-chapter">
+        <p class="cinema-eyebrow"><span>0{index + 1}</span> / {act.label}</p>
+        {index === 0 ? <h1>{act.title.map((line, lineIndex) => <span class:list={{ "cinema-accent": lineIndex === 1 }}>{line}</span>)}</h1> : <h2>{act.title.map((line, lineIndex) => <span class:list={{ "cinema-accent": lineIndex === 1 }}>{line}</span>)}</h2>}
+        <p class="cinema-description">{act.description}</p>
+        {(index === 0 || index === 4) && <a class="cinema-cta" href="#live-demo" data-open-demo>{index === 0 ? "Start a real conversation" : "Step inside the live demo"}<span aria-hidden="true">↗</span></a>}
+        <p class="cinema-detail">{act.detail}</p>
+      </article>)}
+    </div>
+    <div class="cinema-bottomline"><span class="cinema-scroll">SCROLL TO CONNECT <span aria-hidden="true">↓</span></span><nav class="cinema-nav" aria-label="Experience chapters">{acts.map((act, index) => <a href={`#cinema-act-${index}`} aria-label={`Chapter ${index + 1}: ${act.label}`}><span>0{index + 1}</span><i></i></a>)}</nav><span class="cinema-caption">VISUAL STORY / LIVE DEMO BELOW</span></div>
+  </div>
+</section>
+<script>
+  import { initializeCinema } from "./cinematicMotion";
+  let dispose: (() => void) | undefined;
+  const mount = () => {
+    dispose?.();
+    const track = document.querySelector<HTMLElement>(".cinema-track");
+    if (track) dispose = initializeCinema(track);
+  };
+  mount();
+  document.addEventListener("astro:page-load", mount);
+  document.addEventListener("astro:before-swap", () => { dispose?.(); dispose = undefined; });
+</script>

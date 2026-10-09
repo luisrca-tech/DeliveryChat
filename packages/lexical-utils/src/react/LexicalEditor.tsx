@@ -45,6 +45,7 @@ type ComposeProps = {
   onTypingStop: () => void;
   disabled?: boolean;
   placeholder?: string;
+  ariaLabel?: string;
   editorHandleRef?: import("react").MutableRefObject<EditorHandle | null>;
   showToolbar?: boolean;
   ai?: AiToolbarProps;
@@ -76,6 +77,7 @@ function ComposeEditor({
   onTypingStop,
   disabled = false,
   placeholder = "Type a message…",
+  ariaLabel = "Message",
   editorHandleRef,
   showToolbar = true,
   ai,
@@ -127,6 +129,7 @@ function ComposeEditor({
           <RichTextPlugin
             contentEditable={
               <ContentEditable
+                aria-label={ariaLabel}
                 className={contentEditableClass}
                 onKeyUp={() => {
                   const now = Date.now();
@@ -188,7 +191,7 @@ function InlineEditor({ initialJson, onSave, onCancel }: InlineProps) {
         <div className="rounded-md border bg-background overflow-hidden">
           <RichTextPlugin
             contentEditable={
-              <ContentEditable className="lexical-editor-input min-h-[36px] max-h-[120px] overflow-y-auto px-2 py-1.5 text-sm text-foreground outline-none" />
+              <ContentEditable aria-label="Edit message" className="lexical-editor-input min-h-[36px] max-h-[120px] overflow-y-auto px-2 py-1.5 text-sm text-foreground outline-none" />
             }
             placeholder={null}
             ErrorBoundary={LexicalErrorBoundary}
@@ -199,6 +202,7 @@ function InlineEditor({ initialJson, onSave, onCancel }: InlineProps) {
             variant="ghost"
             size="icon"
             className="h-6 w-6"
+            aria-label="Cancel message edit"
             onClick={onCancel}
           >
             <X className="h-3.5 w-3.5" />
@@ -207,6 +211,7 @@ function InlineEditor({ initialJson, onSave, onCancel }: InlineProps) {
             variant="ghost"
             size="icon"
             className="h-6 w-6"
+            aria-label="Save message edit"
             onClick={handleSave}
           >
             <Check className="h-3.5 w-3.5" />

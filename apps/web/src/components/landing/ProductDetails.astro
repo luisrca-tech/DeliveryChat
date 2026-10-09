@@ -1,0 +1,63 @@
+---
+import { getDocumentationUrl } from "../../lib/urls";
+import "../../styles/productMotion.css";
+---
+<section id="features" class="landing-section capabilities-section" aria-labelledby="features-title">
+  <div class="landing-container">
+    <div class="section-heading"><p class="landing-eyebrow">03 / Made for your everyday</p><h2 id="features-title">A small window.<br /><span>A lot of possibility.</span></h2><p>The tools behind a better conversation, without losing sight of the person on the other side.</p></div>
+    <div class="capabilities-grid">
+      <article class="capability-card capability-brand">
+        <div class="product-miniature brand-simulation" aria-hidden="true">
+          <div class="mini-scene-label">YOUR BRAND, YOUR HELLO</div>
+          <div class="brand-widget"><div class="brand-widget-header"><b class="mini-logo">S</b><span>Studio<br /><small>Here for you</small></span><i>✦</i></div><div class="brand-widget-body"><span>Hello. Make yourself at home.</span><div class="brand-input">Say hello <b>↗</b></div></div></div>
+          <div class="brand-palette"><span></span><span></span><span></span><span></span></div>
+          <span class="mini-scene-caption">One window. Entirely yours.</span>
+        </div>
+        <h3>Feels like your brand.</h3><p>Make the widget yours with colors, a logo and positioning that fit your website.</p><span class="card-category">Personalization</span>
+      </article>
+      <article class="capability-card capability-conversations">
+        <div class="product-miniature conversation-simulation" aria-hidden="true">
+          <div class="mini-scene-label">A CONVERSATION, IN MOTION</div>
+          <div class="mini-chat-top"><i></i><span>Alex from Studio</span><small>Online</small></div>
+          <div class="product-bubble visitor-bubble">Is this available in blue?</div>
+          <div class="product-typing"><i></i><i></i><i></i></div>
+          <div class="product-bubble operator-bubble">Yes! Let me show you.</div>
+          <div class="product-bubble visitor-bubble final-bubble">Perfect. Thank you ♡</div>
+          <span class="mini-scene-caption">Every message moves you closer.</span>
+        </div>
+        <h3>Keep the conversation going.</h3><p>Real-time messages, conversation history and typing indicators keep both sides connected.</p><span class="card-category">Live conversations</span>
+      </article>
+      <article class="capability-card capability-team">
+        <div class="product-miniature team-simulation" aria-hidden="true">
+          <div class="mini-scene-label">THE RIGHT PEOPLE, CONNECTED</div>
+          <div class="routing-source"><span>↗</span>New conversation</div>
+          <svg class="routing-line" viewBox="0 0 240 54" preserveAspectRatio="none"><path d="M120 0V20Q120 30 110 30H48Q36 30 36 42V54"/><path d="M120 20V54"/><path d="M120 20Q120 30 130 30H192Q204 30 204 42V54"/></svg>
+          <div class="team-avatars"><span>A</span><span>M</span><span>J</span></div>
+          <div class="team-inbox"><span>Team inbox <b>01</b></span><div class="inbox-arrival"><i></i><span>Website visitor<small>Alex is taking care of it.</small></span><b>✓</b></div></div>
+          <span class="mini-scene-caption">From a visitor to your workspace.</span>
+        </div>
+        <h3>A place for your team.</h3><p>Manage conversations, visitors and application settings through your operator dashboard.</p><span class="card-category">Team workspace</span>
+      </article>
+    </div>
+  </div>
+</section>
+<section id="how-it-works" class="landing-section integration-section" aria-labelledby="integration-title">
+  <div class="landing-container integration-grid">
+    <div class="integration-intro"><p class="landing-eyebrow">04 / From your site to your team</p><h2 id="integration-title">Make room<br />for a <span>hello.</span></h2><p class="integration-description">Keep your website. Add a direct connection to the people behind it.</p><a class="landing-text-link" href={getDocumentationUrl()}>Explore the integration guide <span aria-hidden="true">↗</span></a>
+      <div class="integration-visual" aria-hidden="true">
+        <div class="integration-orbit"></div>
+        <div class="setup-workspace"><span class="setup-dot"></span>Studio workspace <b>✓</b></div>
+        <div class="setup-browser"><div class="setup-browser-bar"><i></i><i></i><i></i><span>your-website.com</span></div><div class="setup-website"><span>STUDIO</span><h4>A space<br />for good things.</h4><div class="setup-website-lines"><i></i><i></i></div><div class="setup-website-image">✦</div></div></div>
+        <div class="setup-snippet"><span>&lt;script</span> src="delivery.chat" <span>/&gt;</span></div>
+        <div class="setup-widget"><div><b>S</b><span>Hi from Studio <small>Usually replies in a moment</small></span></div><p>Hello! How can we help?</p><span class="setup-widget-input">Write a message <b>↗</b></span></div>
+        <div class="setup-launcher">↔</div>
+        <div class="setup-connected"><i></i>Your website. Your team. Connected.</div>
+      </div>
+    </div>
+    <ol class="integration-steps">
+      <li><span>01</span><div><h3>Create your account.</h3><p>Set up your company and access your workspace.</p><span class="integration-step-note">Your team has a home.</span></div></li>
+      <li><span>02</span><div><h3>Make the widget yours.</h3><p>Configure your application and personalize its appearance.</p><span class="integration-step-note">Give every hello your signature.</span></div></li>
+      <li><span>03</span><div><h3>Connect your website.</h3><p>Add the embed snippet and manage conversations from the dashboard.</p><span class="integration-step-note">Open the door to a conversation.</span></div></li>
+    </ol>
+  </div>
+</section>

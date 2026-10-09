@@ -1,0 +1,105 @@
+.delivery-landing .closing-section {
+  padding-block: clamp(100px, 11vw, 168px);
+  min-height: 650px;
+}
+.closing-constellation {
+  pointer-events: none;
+  position: absolute;
+  width: min(740px, 65vw);
+  right: -4%;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.85;
+}
+.closing-constellation svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.closing-symbol,
+.closing-orbits,
+.closing-ray,
+.closing-node,
+.closing-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.delivery-landing .closing-section .closing-content {
+  z-index: 1;
+}
+.delivery-landing .closing-section h2 {
+  position: relative;
+  width: fit-content;
+}
+.delivery-landing .closing-section h2 > .closing-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.07em;
+  color: #edf5e5;
+}
+.delivery-landing .closing-section h2 > .closing-line-accent {
+  color: #d7ff75;
+}
+.closing-line > span {
+  display: block;
+}
+.delivery-landing .closing-section .button-blue {
+  position: relative;
+  transform: none;
+  transition:
+    box-shadow 0.4s ease,
+    background-color 0.4s ease;
+}
+.delivery-landing .closing-section .button-blue:is(:hover, :focus-visible) {
+  transform: none;
+  background: #e2ff9b;
+  box-shadow:
+    0 0 0 8px #d7ff7510,
+    0 0 44px #cfff5f30;
+}
+.closing-signature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 72px;
+  color: #859e90;
+  font:
+    9px ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+}
+.closing-signature > span {
+  width: 38px;
+  height: 1px;
+  background: #d7ff75;
+  transform-origin: left;
+}
+@media (max-width: 800px) {
+  .delivery-landing .closing-section {
+    min-height: 610px;
+    padding-top: 220px;
+    padding-bottom: 70px;
+  }
+  .closing-constellation {
+    width: 340px;
+    max-width: 100%;
+    right: -12px;
+    top: -30px;
+    transform: none;
+    opacity: 0.75;
+  }
+  .closing-signature {
+    margin-top: 48px;
+    font-size: 8px;
+    gap: 10px;
+  }
+  .delivery-landing .closing-section h2 {
+    font-size: clamp(39px, 8.9vw, 70px);
+    letter-spacing: -0.05em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing-constellation {
+    opacity: 0.6;
+  }
+}

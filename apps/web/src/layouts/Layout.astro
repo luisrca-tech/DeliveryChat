@@ -10,6 +10,7 @@ interface Props {
   description?: string;
   /** Site-relative path of the current page, used for the canonical/og:url. */
   path?: string;
+  bodyClass?: string;
 }
 
 const DEFAULT_TITLE = "DeliveryChat - Multi-tenant Chat Platform";
@@ -20,6 +21,7 @@ const {
   title = DEFAULT_TITLE,
   description = DEFAULT_DESCRIPTION,
   path = "/",
+  bodyClass,
 } = Astro.props;
 
 const widgetApiBaseUrl = getApiUrl();
@@ -62,7 +64,7 @@ const ogImageUrl = getAbsoluteUrl("/og-image.png");
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
   </head>
-  <body>
+  <body class={bodyClass}>
     <slot />
     <Toaster client:load richColors />
 

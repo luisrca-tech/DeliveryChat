@@ -1,4 +1,4 @@
-import type { Conversation } from "../chat-client";
+import type { Conversation, MessageAuthorType } from "../chat-client";
 
 /**
  * "Talk to a human" button rule for the marketing demo chat.
@@ -9,15 +9,13 @@ import type { Conversation } from "../chat-client";
  * (packages/sdk/src/aiConversationLifecycle.ts). Keep the two in sync: if the
  * escalation-offer invariant changes there, change it here too.
  *
- * The rules differ only where the two clients' data models differ. The SDK
- * tags messages with `authorType`; the demo's `Message` has no such field, so
- * an operator is inferred as "a non-system message from someone other than
- * this visitor".
+ * Explicit authorship takes precedence; legacy messages use visitor identity.
  */
 
 /** The message fields the rule actually reads. */
 export type HandoffMessage = {
-  senderId: string;
+  senderId: string | null;
+  authorType?: MessageAuthorType;
   type: string;
 };
 
@@ -48,12 +46,11 @@ export function handoffOffer(input: HandoffOfferInput): HandoffOffer {
   const { aiEnabled, conversation, messages, visitorUserId, humanRequested } =
     input;
 
-  // Before the visitor's own user id is known, every senderId looks foreign —
-  // so operator detection is not yet possible. Escalation is idempotent
-  // server-side, so leaving the button enabled is the safe side to err on.
-  const operatorHasSpoken =
-    visitorUserId !== null &&
-    messages.some((m) => m.type !== "system" && m.senderId !== visitorUserId);
+  const operatorHasSpoken = messages.some((message) => {
+    if (message.type === "system") return false;
+    if (message.authorType !== undefined) return message.authorType === "operator";
+    return visitorUserId !== null && message.senderId !== null && message.senderId !== visitorUserId;
+  });
 
   return {
     hidden: !aiEnabled || !conversation,

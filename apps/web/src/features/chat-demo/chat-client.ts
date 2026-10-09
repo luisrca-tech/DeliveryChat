@@ -22,7 +22,7 @@ export type MessageAuthorType = "visitor" | "operator" | "ai" | "system";
 export type Message = {
   id: string;
   conversationId: string;
-  senderId: string;
+  senderId: string | null;
   content: string;
   contentFormat?: "plain" | "lexical";
   contentHtml?: string | null;

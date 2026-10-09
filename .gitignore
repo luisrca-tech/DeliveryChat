@@ -49,3 +49,5 @@ plans/
 scripts/test.script.md
 
 client-pitch
+graphify-out/
+.codex/hooks.json

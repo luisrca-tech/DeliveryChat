@@ -1,0 +1,21 @@
+---
+import { StoryStage } from "./StoryStage";
+---
+<section id="conversation-story" class="conversation-story" aria-labelledby="story-title">
+  <div class="landing-container">
+    <div class="story-heading"><p class="landing-eyebrow">02 / The connected experience</p><h2 id="story-title">Different sides.<br /><span>One conversation.</span></h2><p>A visitor. An assistant. Your team.<br />A little less distance between them.</p></div>
+    <div class="story-layout">
+      <div class="story-stage">
+        <div class="stage-topline"><span class="status-dot"></span><span>THE CONVERSATION, CONNECTED</span><span class="stage-marker" aria-hidden="true">✦</span></div>
+        <StoryStage client:visible />
+        <div class="stage-legend"><span><i class="legend-visitor"></i>Visitor</span><span><i class="legend-ai"></i>AI assistance</span><span><i class="legend-team"></i>Your team</span></div>
+        <p class="stage-caption">Visual explanation · AI availability depends on your plan and settings.</p>
+      </div>
+      <div class="story-chapters">
+        <article class="story-chapter"><span class="chapter-number">01</span><p class="landing-eyebrow">The visitor</p><h3>Be there for<br />the first hello.</h3><p>A chat that belongs on your website. Visitors can start a conversation without leaving the place where their questions began.</p><span class="chapter-detail">Embedded chat. Your own identity.</span></article>
+        <article class="story-chapter"><span class="chapter-number">02</span><p class="landing-eyebrow">The assistant</p><h3>A helping hand.<br />When it fits.</h3><p>When enabled for your plan and application, AI assistance can answer visitors using the context you provide. Make it clear who is responding.</p><span class="chapter-detail">AI assistance. Clearly identified.</span></article>
+        <article class="story-chapter"><span class="chapter-number">03</span><p class="landing-eyebrow">Your team</p><h3>Keep the human<br />connection.</h3><p>Your team manages conversations in the operator dashboard. Visitors can request a human when AI assistance is active.</p><a href="#live-demo" data-open-demo class="landing-text-link">Experience the real conversation <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </div>
+  </div>
+</section>

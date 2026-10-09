@@ -73,6 +73,9 @@ export function ChatDemoIsland({ apiUrl, apiKey, appId }: ChatDemoIslandProps) {
     selectedId,
     setSelectedId,
     loadingConvs,
+    loadError,
+    createError,
+    retryConversations,
     newForm,
     showNewForm,
     hideNewForm,
@@ -223,25 +226,15 @@ export function ChatDemoIsland({ apiUrl, apiKey, appId }: ChatDemoIslandProps) {
   );
 
   return (
-    <div className="relative w-full h-full flex overflow-hidden bg-background text-foreground font-sans">
-      {!selectedConversation && (
-        <div
-          className="pointer-events-none absolute bottom-4 right-4 z-10 bg-card rounded-lg shadow-2xl p-4 border border-border animate-scale-in"
-          style={{ animationDelay: "0.5s" }}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <div className="h-2 w-2 rounded-full bg-primary animate-glow" />
-            <span className="text-xs font-medium">Live Chat Active</span>
-          </div>
-          <div className="text-xs text-muted-foreground">
-            Chat with our team...
-          </div>
-        </div>
-      )}
+    <div className="demo-chat-layout relative w-full h-full flex overflow-hidden bg-background text-foreground font-sans"
+      data-conversation-selected={Boolean(selectedId)}>
       <ConversationListPanel
         conversations={conversations}
         selectedId={selectedId}
         loadingConvs={loadingConvs}
+        loadError={loadError}
+        createError={createError}
+        retryConversations={retryConversations}
         unreadCounts={unreadCounts}
         newForm={newForm}
         onSelect={handleSelectConversation}
@@ -250,6 +243,15 @@ export function ChatDemoIsland({ apiUrl, apiKey, appId }: ChatDemoIslandProps) {
         setNewSubject={setNewSubject}
         handleCreateConversation={handleCreateConversation}
       />
+      <button
+        type="button"
+        className="demo-back-button"
+        onClick={() => {
+          sendTypingStop();
+          handleCancelEdit();
+          setSelectedId(null);
+        }}
+      >Back to conversations</button>
       <MessageThreadPanel
         messages={displayMessages}
         conversation={selectedConversation}

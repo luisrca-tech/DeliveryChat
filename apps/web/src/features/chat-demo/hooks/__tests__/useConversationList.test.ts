@@ -207,4 +207,28 @@ describe("useConversationList", () => {
 
     expect(result.current.selectedId).toBe("some-id");
   });
+  it("exposes a safe loading error and retries without leaking backend details", async () => {
+    const listConversations = vi.fn().mockRejectedValueOnce(new Error("app_not_found secret-key")).mockResolvedValueOnce({ conversations: [makeConversation()], visitorUserId: "visitor-1" });
+    const client = makeClient({ listConversations });
+    const { result } = renderHook(() => useConversationList({ client, captureVisitorId }));
+    await waitFor(() => expect(result.current.loadError).toBe("We could not load your conversations. Please try again."));
+    await act(async () => result.current.retryConversations());
+    expect(result.current.loadError).toBeNull();
+    expect(result.current.conversations).toHaveLength(1);
+  });
+
+  it("keeps the subject after creation fails and clears the safe error on retry", async () => {
+    const createConversation = vi.fn().mockRejectedValueOnce(new Error("app_not_found secret-key")).mockResolvedValueOnce({ conversation: makeConversation() });
+    const client = makeClient({ createConversation });
+    const { result } = renderHook(() => useConversationList({ client, captureVisitorId }));
+    act(() => { result.current.showNewForm(); result.current.setNewSubject("Help"); });
+    const event = { preventDefault: vi.fn() } as unknown as React.FormEvent;
+    await act(async () => result.current.handleCreateConversation(event));
+    expect(result.current.createError).toBe("We could not start the conversation. Please try again.");
+    expect(result.current.newForm.subject).toBe("Help");
+    await act(async () => result.current.handleCreateConversation(event));
+    expect(result.current.createError).toBeNull();
+    expect(result.current.selectedId).toBe("conv-1");
+  });
+
 });

@@ -61,13 +61,18 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function ConnectionDot({ status }: { status: WsStatus }) {
-  if (status === "connected")
-    return <Wifi className="h-3 w-3 text-green-500 flex-shrink-0" />;
-  if (status === "connecting")
-    return (
-      <Wifi className="h-3 w-3 text-yellow-500 flex-shrink-0 animate-pulse" />
-    );
-  return <WifiOff className="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />;
+  const label = status === "connected" ? "Connected" : status === "connecting" ? "Connecting" : "Disconnected";
+  return (
+    <span role="status" aria-label={`Chat connection: ${label}`}>
+      {status === "connected" ? (
+        <Wifi aria-hidden="true" className="h-3 w-3 text-green-500 flex-shrink-0" />
+      ) : status === "connecting" ? (
+        <Wifi aria-hidden="true" className="h-3 w-3 text-yellow-500 flex-shrink-0 animate-pulse" />
+      ) : (
+        <WifiOff aria-hidden="true" className="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
+      )}
+    </span>
+  );
 }
 
 export function UnreadBadge({ count }: { count: number }) {
@@ -85,6 +90,9 @@ export interface ConversationListPanelProps {
   conversations: Conversation[];
   selectedId: string | null;
   loadingConvs: boolean;
+  loadError?: string | null;
+  createError?: string | null;
+  retryConversations?: () => Promise<void>;
   unreadCounts: Record<string, number>;
   newForm: NewFormState;
   onSelect: (id: string) => void;
@@ -98,6 +106,9 @@ export function ConversationListPanel({
   conversations,
   selectedId,
   loadingConvs,
+  loadError,
+  createError,
+  retryConversations,
   unreadCounts,
   newForm,
   onSelect,
@@ -107,7 +118,7 @@ export function ConversationListPanel({
   handleCreateConversation,
 }: ConversationListPanelProps) {
   return (
-    <div className="w-[240px] flex-shrink-0 border-r border-border flex flex-col">
+    <div className="demo-conversation-list w-[240px] flex-shrink-0 border-r border-border flex flex-col">
       <div className="flex items-center justify-between px-3 py-2 border-b border-border">
         <span className="text-xs font-semibold text-foreground">
           Conversations
@@ -117,6 +128,8 @@ export function ConversationListPanel({
             size="icon"
             variant="ghost"
             className="h-6 w-6"
+            aria-label="New conversation"
+            data-demo-focus
             onClick={showNewForm}
           >
             <Plus className="h-3.5 w-3.5" />
@@ -132,10 +145,12 @@ export function ConversationListPanel({
           <Input
             autoFocus
             placeholder="Subject (optional)…"
+            aria-label="Conversation subject (optional)"
             value={newForm.subject}
             onChange={(e) => setNewSubject(e.target.value)}
             className="h-7 text-xs"
           />
+          {createError && <p role="alert" className="text-xs text-destructive">{createError}</p>}
           <div className="flex gap-1">
             <Button
               type="submit"
@@ -143,13 +158,14 @@ export function ConversationListPanel({
               className="flex-1 h-6 text-xs"
               disabled={newForm.creating}
             >
-              {newForm.creating ? "Creating…" : "Start chat"}
+              {newForm.creating ? "Creating…" : createError ? "Try again" : "Start chat"}
             </Button>
             <Button
               type="button"
               size="icon"
               variant="ghost"
               className="h-6 w-6"
+              aria-label="Cancel new conversation"
               onClick={hideNewForm}
             >
               <X className="h-3 w-3" />
@@ -158,6 +174,12 @@ export function ConversationListPanel({
         </form>
       )}
 
+      {loadError && (
+        <div className="p-3 space-y-2">
+          <p role="alert" className="text-xs text-destructive">{loadError}</p>
+          <Button type="button" size="sm" onClick={() => void retryConversations?.()}>Retry conversations</Button>
+        </div>
+      )}
       <ScrollArea className="flex-1">
         {loadingConvs ? (
           <div className="p-2 space-y-1.5">
@@ -168,7 +190,7 @@ export function ConversationListPanel({
               />
             ))}
           </div>
-        ) : conversations.length === 0 ? (
+        ) : loadError ? null : conversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-28 gap-2 text-muted-foreground">
             <MessageCircle className="h-5 w-5 opacity-30" />
             <p className="text-[11px] opacity-50">No conversations yet</p>
@@ -274,7 +296,7 @@ export function MessageThreadPanel({
 }: MessageThreadPanelProps) {
   if (!conversation) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+      <div className="demo-message-thread flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
         <MessageCircle className="h-8 w-8 opacity-20" />
         <p className="text-xs opacity-50">
           Select a conversation or start a new one
@@ -284,7 +306,7 @@ export function MessageThreadPanel({
   }
 
   return (
-    <div className="flex-1 flex flex-col min-w-0">
+    <div className="demo-message-thread flex-1 flex flex-col min-w-0">
       <div className="px-3 py-2 border-b border-border flex items-center gap-2">
         <MessageCircle className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
         <p className="text-[11px] font-medium truncate flex-1">
@@ -387,6 +409,7 @@ export function MessageThreadPanel({
                       <div className="flex items-center gap-1 max-w-[80%]">
                         <Input
                           autoFocus
+                          aria-label="Edit message"
                           value={editingState.content}
                           onChange={(e) => setEditingContent(e.target.value)}
                           onKeyDown={(e) => handleEditKeyDown(e, msg)}
@@ -397,6 +420,7 @@ export function MessageThreadPanel({
                           size="icon"
                           variant="ghost"
                           className="h-6 w-6 flex-shrink-0"
+                          aria-label="Save message edit"
                           onClick={() => void handleSaveEdit(msg)}
                           disabled={editingState.saving}
                         >
@@ -406,6 +430,7 @@ export function MessageThreadPanel({
                           size="icon"
                           variant="ghost"
                           className="h-6 w-6 flex-shrink-0"
+                          aria-label="Cancel message edit"
                           onClick={handleCancelEdit}
                           disabled={editingState.saving}
                         >
@@ -430,7 +455,8 @@ export function MessageThreadPanel({
                             <Button
                               size="icon"
                               variant="ghost"
-                              className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
+                              aria-label="Message actions"
+                              className="h-5 w-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                             >
                               <MoreHorizontal className="h-3 w-3" />
                             </Button>
@@ -545,6 +571,7 @@ export function MessageThreadPanel({
               size="icon"
               className="h-7 w-7 shrink-0"
               disabled={sending}
+              aria-label="Send message"
               onClick={() => editorHandleRef.current?.triggerSend()}
             >
               <Send className="h-3 w-3" />

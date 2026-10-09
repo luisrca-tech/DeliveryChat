@@ -1,29 +1,54 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Header from "../components/layout/Header.astro";
-import Footer from "../components/layout/Footer.astro";
-import Hero from "../components/home/Hero.astro";
-import Features from "../components/home/Features";
-import HowItWorks from "../components/home/HowItWorks";
-import Testimonials from "../components/home/Testimonials";
-import Pricing from "../components/home/Pricing";
-import CTA from "../components/home/CTA";
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import LandingHeader from "../components/landing/LandingHeader.astro";
+import LandingFooter from "../components/landing/LandingFooter.astro";
+import CinematicExperience from "../components/landing/CinematicExperience.astro";
+import ProductDetails from "../components/landing/ProductDetails.astro";
+import { LiveDemo } from "../components/landing/LiveDemo";
+import LivePricing from "../components/landing/LivePricing";
+import { env } from "../env";
+import { getApiUrl } from "../lib/urls";
+import "@fontsource-variable/manrope";
+import "../styles/landing.css";
+import "../styles/cinematic.css";
+import "../styles/cinematicPostlude.css";
+import "../styles/closingMotion.css";
+const apiUrl = getApiUrl();
 ---
-
-<Layout>
-  <div class="min-h-screen bg-background">
-    <Header />
-    <main>
-      <Hero />
-      <Features client:load />
-      <HowItWorks client:load />
-      <Pricing client:load />
-      <Testimonials client:load />
-      <CTA client:load />
-    </main>
-    <Footer />
-  </div>
+<Layout bodyClass="delivery-landing" title="DeliveryChat — Every conversation, connected" description="Connect website visitors with your team through live chat and optional AI assistance. Try the real DeliveryChat demo and explore available plans.">
+  <a href="#main-content" class="landing-skip-link">Skip to content</a>
+  <script is:inline>
+    document.addEventListener("click", function (event) {
+      if (event.target instanceof Element && event.target.closest("[data-open-demo]")) {
+        document.documentElement.dataset.demoRequested = "true";
+      }
+    });
+  </script>
+  <LandingHeader />
+  <main id="main-content">
+    <CinematicExperience />
+    <section class="landing-section demo-section" aria-labelledby="demo-title">
+      <div class="demo-portal-line" aria-hidden="true"></div>
+      <div class="landing-container">
+        <div class="demo-heading">
+          <div><p class="landing-eyebrow">The next move is yours</p><h2 id="demo-title">The story becomes<br /><span>your conversation.</span></h2></div>
+          <p>You've seen how it connects. Now step inside the real DeliveryChat experience. Start when you're ready.</p>
+        </div>
+        <div class="demo-window-bar" aria-hidden="true"><span class="demo-window-dots"><i></i><i></i><i></i></span><span>DELIVERYCHAT / INTERACTIVE DEMO</span><span>YOUR TURN ↗</span></div>
+        <LiveDemo apiUrl={apiUrl} apiKey={env.DEMO_CHAT_API_KEY} appId={env.DEMO_CHAT_APP_ID} client:load />
+      </div>
+    </section>
+    <ProductDetails />
+    <LivePricing apiUrl={apiUrl} client:visible />
+    <LandingFooter />
+  </main>
 </Layout>
+<script>
+  import { mountCinematicPostlude } from "../components/landing/cinematicPostlude";
+  let dispose = mountCinematicPostlude();
+  document.addEventListener("astro:before-swap", () => dispose());
+  document.addEventListener("astro:page-load", () => {
+    dispose();
+    dispose = mountCinematicPostlude();
+  });
+</script>

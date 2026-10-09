@@ -129,3 +129,16 @@ describe("handoffOffer — demo 'Talk to a human' button rule", () => {
     ).toEqual({ hidden: false, disabled: false });
   });
 });
+
+
+describe("handoff authorship", () => {
+  const offer = (message: HandoffMessage, visitorUserId: string | null = VISITOR) => handoffOffer({ aiEnabled: true, conversation: conversation(), messages: [message], visitorUserId, humanRequested: false });
+  it.each([
+    { senderId: null, type: "text", authorType: "ai" as const },
+    { senderId: "foreign", type: "text", authorType: "ai" as const },
+    { senderId: "foreign", type: "text", authorType: "visitor" as const },
+    { senderId: "foreign", type: "text", authorType: "system" as const },
+    { senderId: null, type: "text" },
+  ])("does not infer a human from %j", (message) => expect(offer(message).disabled).toBe(false));
+  it("detects explicit operator authorship before visitor identity resolves", () => expect(offer({ senderId: null, type: "text", authorType: "operator" }, null).disabled).toBe(true));
+});

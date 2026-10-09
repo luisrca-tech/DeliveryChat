@@ -274,6 +274,7 @@ export const widgetRoute = new Hono()
             id: messages.id,
             conversationId: messages.conversationId,
             senderId: messages.senderId,
+            authorType: messages.authorType,
             senderName: user.name,
             type: messages.type,
             content: messages.content,

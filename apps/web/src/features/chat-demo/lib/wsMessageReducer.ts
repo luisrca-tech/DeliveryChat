@@ -81,7 +81,7 @@ export function wsMessageReducer(
       } = event.payload as {
         id: string;
         conversationId: string;
-        senderId: string;
+        senderId: string | null;
         content: string;
         contentFormat?: "plain" | "lexical";
         contentHtml?: string | null;

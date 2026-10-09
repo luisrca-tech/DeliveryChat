@@ -20,6 +20,9 @@ export interface UseConversationListResult {
   selectedId: string | null;
   setSelectedId: Dispatch<SetStateAction<string | null>>;
   loadingConvs: boolean;
+  loadError: string | null;
+  createError: string | null;
+  retryConversations: () => Promise<void>;
   newForm: NewFormState;
   showNewForm: () => void;
   hideNewForm: () => void;
@@ -35,23 +38,29 @@ export function useConversationList({
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loadingConvs, setLoadingConvs] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [newForm, setNewForm] = useState<NewFormState>({
     visible: false,
     subject: "",
     creating: false,
   });
 
-  useEffect(() => {
+  const retryConversations = useCallback(async () => {
     setLoadingConvs(true);
-    client
-      .listConversations()
-      .then(({ conversations: convs, visitorUserId: vid }) => {
-        setConversations(convs);
-        captureVisitorId(vid);
-      })
-      .catch(() => {})
-      .finally(() => setLoadingConvs(false));
+    setLoadError(null);
+    try {
+      const { conversations: convs, visitorUserId: vid } = await client.listConversations();
+      setConversations(convs);
+      captureVisitorId(vid);
+    } catch {
+      setLoadError("We could not load your conversations. Please try again.");
+    } finally {
+      setLoadingConvs(false);
+    }
   }, [client, captureVisitorId]);
+
+  useEffect(() => { void retryConversations(); }, [retryConversations]);
 
   const showNewForm = useCallback(
     () => setNewForm((f) => ({ ...f, visible: true })),
@@ -71,6 +80,7 @@ export function useConversationList({
   const handleCreateConversation = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
+      setCreateError(null);
       setNewForm((f) => {
         const subject = f.subject.trim() || undefined;
         void (async () => {
@@ -88,6 +98,7 @@ export function useConversationList({
             }
             setNewForm({ visible: false, subject: "", creating: false });
           } catch {
+            setCreateError("We could not start the conversation. Please try again.");
             setNewForm((prev) => ({ ...prev, creating: false }));
           }
         })();
@@ -103,6 +114,9 @@ export function useConversationList({
     selectedId,
     setSelectedId,
     loadingConvs,
+    loadError,
+    createError,
+    retryConversations,
     newForm,
     showNewForm,
     hideNewForm,

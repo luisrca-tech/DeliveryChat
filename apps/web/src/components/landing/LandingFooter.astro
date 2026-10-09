@@ -1,0 +1,49 @@
+---
+import { getLogoPublicSrc } from "../../lib/logoPublicSrc";
+import { getDocumentationUrl } from "../../lib/urls";
+---
+<section class="closing-section" aria-labelledby="closing-title">
+  <div class="closing-constellation" aria-hidden="true">
+    <svg viewBox="0 0 640 640" fill="none">
+      <defs>
+        <radialGradient id="closing-aura"><stop stop-color="#c5f76b" stop-opacity=".17" /><stop offset="1" stop-color="#c5f76b" stop-opacity="0" /></radialGradient>
+        <linearGradient id="closing-wire"><stop stop-color="#53857a" stop-opacity=".1" /><stop offset="1" stop-color="#d7ff75" /></linearGradient>
+      </defs>
+      <circle class="closing-aura" cx="320" cy="320" r="310" fill="url(#closing-aura)" />
+      <g class="closing-orbits" stroke="#628779" stroke-opacity=".25">
+        <circle cx="320" cy="320" r="244" stroke-dasharray="2 12" />
+        <circle cx="320" cy="320" r="180" />
+        <ellipse cx="320" cy="320" rx="290" ry="112" transform="rotate(-35 320 320)" />
+      </g>
+      <g class="closing-wires" stroke="url(#closing-wire)" stroke-width="1.5">
+        <path class="closing-wire" pathLength="1" d="M60 190 C220 130 150 320 280 320" />
+        <path class="closing-wire" pathLength="1" d="M535 120 C440 120 490 320 360 320" />
+        <path class="closing-wire" pathLength="1" d="M525 495 C350 565 420 355 337 342" />
+      </g>
+      <g class="closing-nodes" fill="#d7ff75">
+        <circle class="closing-node" cx="60" cy="190" r="5" />
+        <circle class="closing-node" cx="535" cy="120" r="5" />
+        <circle class="closing-node" cx="525" cy="495" r="5" />
+      </g>
+      <g class="closing-symbol" stroke="#d7ff75" stroke-width="13" stroke-linecap="round">
+        {[0, 60, 120, 180, 240, 300].map((angle) => (
+          <g transform={`rotate(${angle} 320 320)`}><path class="closing-ray" d="M320 278 L320 236" /></g>
+        ))}
+        <circle class="closing-core" cx="320" cy="320" r="11" fill="#d7ff75" stroke="none" />
+      </g>
+      <g fill="#9eafa2" font-family="monospace" font-size="10" letter-spacing="2">
+        <text x="40" y="171">YOUR SITE</text><text x="480" y="100">YOUR TEAM</text><text x="440" y="523">CONNECTED</text>
+      </g>
+    </svg>
+  </div>
+  <div class="landing-container closing-content">
+    <p class="landing-eyebrow">The next connection starts with you</p>
+    <h2 id="closing-title"><span class="closing-line"><span>Let's start</span></span><span class="closing-line closing-line-accent"><span>a conversation.</span></span></h2>
+    <div class="closing-actions">
+      <a href="#live-demo" data-open-demo class="landing-button button-blue">Try the live demo <span aria-hidden="true">↗</span></a>
+      <a href="/register" class="landing-text-link">Create your account <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="closing-signature" aria-hidden="true"><span></span>ONE CONNECTION. EVERY CONVERSATION.</div>
+  </div>
+</section>
+<footer class="landing-footer"><div class="landing-container"><div class="footer-main"><a class="landing-brand" href="/" aria-label="DeliveryChat home"><img src={getLogoPublicSrc()} alt="" width="600" height="328" /><span>Delivery<span class="brand-chat">Chat</span><span class="brand-dot">.</span></span></a><p>Less distance.<br />More dialogue.</p><nav aria-label="Footer navigation"><a href="#live-demo" data-open-demo>Live demo</a><a href="#pricing">Plans</a><a href={getDocumentationUrl()}>Documentation ↗</a><a href="/register">Create account</a></nav></div><div class="footer-bottom"><span>© {new Date().getFullYear()} DeliveryChat</span><span>Every conversation, connected.</span><a href="#main-content">Back to top ↑</a></div></div></footer>

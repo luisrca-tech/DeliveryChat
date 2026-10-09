@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useMessageEdit } from "../useMessageEdit";
+import { useMessageEdit, type ReplaceMessageFn } from "../useMessageEdit";
 import type { ChatClient } from "../../chat-client";
 import type { OptimisticMessage } from "../../lib/wsMessageReducer";
 
@@ -14,6 +14,7 @@ function makeMessage(
     conversationId: "conv-1",
     senderId: "user-1",
     content: "Hello",
+    type: "text",
     createdAt: new Date().toISOString(),
     editedAt: null,
     ...overrides,
@@ -31,12 +32,12 @@ function makeClient(overrides: Partial<ChatClient> = {}): ChatClient {
 }
 
 describe("useMessageEdit", () => {
-  let onReplace: ReturnType<typeof vi.fn>;
-  let onRemove: ReturnType<typeof vi.fn>;
+  let onReplace: ReturnType<typeof vi.fn<ReplaceMessageFn>>;
+  let onRemove: ReturnType<typeof vi.fn<(id: string) => void>>;
 
   beforeEach(() => {
-    onReplace = vi.fn();
-    onRemove = vi.fn();
+    onReplace = vi.fn<ReplaceMessageFn>();
+    onRemove = vi.fn<(id: string) => void>();
   });
 
   it("starts with no active editing state", () => {
@@ -139,7 +140,7 @@ describe("useMessageEdit", () => {
       }),
     });
     const msg = makeMessage({
-      content: lexicalJson,
+      content: '{"root":{"children":[{"type":"paragraph"}]}}',
       contentFormat: "lexical",
       contentHtml: "<p>Original</p>",
     });
@@ -164,6 +165,17 @@ describe("useMessageEdit", () => {
       "lexical",
       "<p>Updated</p>",
     );
+  });
+
+  it("clears an unchanged edit without sending or replacing a message", async () => {
+    const client = makeClient();
+    const msg = makeMessage();
+    const { result } = renderHook(() => useMessageEdit(client, onReplace, onRemove));
+    act(() => result.current.handleStartEdit(msg));
+    await act(async () => result.current.handleSaveEdit(msg, msg.content));
+    expect(client.editMessage).not.toHaveBeenCalled();
+    expect(onReplace).not.toHaveBeenCalled();
+    expect(result.current.editingState).toBeNull();
   });
 
   it("denies edit (no-op) when message is beyond the 15-minute window", async () => {
