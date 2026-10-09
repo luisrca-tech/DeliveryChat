@@ -5,8 +5,8 @@
   "scripts": {
     "predev": "node scripts/sync-widget.js",
     "dev": "infisical run --path=/web -- astro dev --port 3002",
-    "local:build": "infisical run --path=/web -- astro build",
-    "build": "astro build",
+    "local:build": "infisical run --path=/web -- bun run build",
+    "build": "bun run --cwd ../../packages/lexical-utils build && astro build",
     "preview": "astro preview",
     "local:preview": "infisical run --path=/web -- astro preview",
     "astro": "astro",
