@@ -7,17 +7,21 @@ import {
   useState,
   Component,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { RoundedBox, Line } from "@react-three/drei";
+import { RoundedBox, Line, PerformanceMonitor } from "@react-three/drei";
 import {
   CanvasTexture,
+  Color,
+  Matrix4,
   SRGBColorSpace,
   Euler,
   Vector3,
   type Group,
   type Mesh,
-  type Material,
+  type InstancedMesh,
+  type LineBasicMaterial,
 } from "three";
 import { cinematicConversation } from "./cinematicConversation";
 import { cinematicScenePose } from "./cinematicScenePose";
@@ -68,6 +72,7 @@ function Slab({
       args={[width, 0.045, 0.024]}
       radius={0.018}
       smoothness={2}
+      bevelSegments={1}
       position={position}
     >
       <meshBasicMaterial color={color} />
@@ -179,7 +184,12 @@ function drawScreen(screen: ReturnType<typeof createScreen>, progress: number) {
 function Phone({ texture }: { texture: CanvasTexture }) {
   return (
     <group position={[-3.2, 0, 0]} rotation={[0.05, 0.22, -0.12]}>
-      <RoundedBox args={[2.15, 3.9, 0.3]} radius={0.23} smoothness={5}>
+      <RoundedBox
+        args={[2.15, 3.9, 0.3]}
+        radius={0.23}
+        smoothness={3}
+        bevelSegments={2}
+      >
         <meshStandardMaterial
           color="#3f5a5c"
           metalness={0.85}
@@ -189,7 +199,8 @@ function Phone({ texture }: { texture: CanvasTexture }) {
       <RoundedBox
         args={[2.02, 3.76, 0.12]}
         radius={0.2}
-        smoothness={5}
+        smoothness={3}
+        bevelSegments={2}
         position={[0, 0, 0.18]}
       >
         <meshStandardMaterial color="#081719" roughness={0.32} />
@@ -197,6 +208,8 @@ function Phone({ texture }: { texture: CanvasTexture }) {
       <RoundedBox
         args={[0.62, 0.12, 0.02]}
         radius={0.055}
+        smoothness={2}
+        bevelSegments={1}
         position={[0, 1.65, 0.26]}
       >
         <meshBasicMaterial color="#03090a" />
@@ -219,7 +232,7 @@ function Portal() {
           rotation={[0.3 + index * 0.5, index * 0.65, index * 0.5]}
         >
           <mesh>
-            <torusGeometry args={[radius, index ? 0.013 : 0.035, 12, 96]} />
+            <torusGeometry args={[radius, index ? 0.013 : 0.035, 8, 64]} />
             <meshStandardMaterial
               color={index === 1 ? lime : cyan}
               emissive={index === 1 ? lime : cyan}
@@ -229,7 +242,7 @@ function Portal() {
             />
           </mesh>
           <mesh position={[radius, 0, 0]}>
-            <sphereGeometry args={[0.07, 16, 16]} />
+            <sphereGeometry args={[0.07, 12, 8]} />
             <meshBasicMaterial color={lime} />
           </mesh>
         </group>
@@ -255,7 +268,12 @@ function Portal() {
           position={[side * 1.9, side * 0.9, -0.7]}
           rotation={[0, side * -0.25, side * 0.13]}
         >
-          <RoundedBox args={[1.05, 0.65, 0.12]} radius={0.12}>
+          <RoundedBox
+            args={[1.05, 0.65, 0.12]}
+            radius={0.12}
+            smoothness={2}
+            bevelSegments={2}
+          >
             <meshStandardMaterial
               color="#1a3338"
               metalness={0.5}
@@ -273,7 +291,12 @@ function Portal() {
 function Inbox({ texture }: { texture: CanvasTexture }) {
   return (
     <group position={[3.5, 0, -0.1]} rotation={[0.02, -0.2, 0.07]}>
-      <RoundedBox args={[3.65, 2.65, 0.24]} radius={0.15} smoothness={4}>
+      <RoundedBox
+        args={[3.65, 2.65, 0.24]}
+        radius={0.15}
+        smoothness={3}
+        bevelSegments={2}
+      >
         <meshStandardMaterial
           color="#304747"
           metalness={0.8}
@@ -283,6 +306,8 @@ function Inbox({ texture }: { texture: CanvasTexture }) {
       <RoundedBox
         args={[3.47, 2.47, 0.08]}
         radius={0.1}
+        smoothness={3}
+        bevelSegments={2}
         position={[0, 0, 0.15]}
       >
         <meshStandardMaterial color="#09181b" />
@@ -298,11 +323,63 @@ function Inbox({ texture }: { texture: CanvasTexture }) {
       <RoundedBox
         args={[1.5, 0.08, 0.7]}
         radius={0.04}
+        smoothness={2}
+        bevelSegments={2}
         position={[0, -1.87, 0.06]}
       >
         <meshStandardMaterial color="#3a5551" metalness={0.8} roughness={0.3} />
       </RoundedBox>
     </group>
+  );
+}
+
+function Constellation({
+  material,
+}: {
+  material: RefObject<LineBasicMaterial | null>;
+}) {
+  const markers = useRef<InstancedMesh>(null);
+  const positions = useMemo(
+    () =>
+      new Float32Array(constellation.flatMap((point) => [...point, 0, 0, 0])),
+    [],
+  );
+  useLayoutEffect(() => {
+    const mesh = markers.current;
+    if (!mesh) return;
+    const matrix = new Matrix4();
+    const color = new Color();
+    constellation.forEach((point, index) => {
+      const scale = index % 3 ? 0.08 : 0.13;
+      matrix.makeScale(scale, scale, scale).setPosition(...point);
+      mesh.setMatrixAt(index, matrix);
+      mesh.setColorAt(index, color.set(index % 3 ? cyan : lime));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, []);
+  return (
+    <>
+      <instancedMesh
+        ref={markers}
+        args={[undefined, undefined, constellation.length]}
+      >
+        <octahedronGeometry args={[1]} />
+        <meshBasicMaterial />
+      </instancedMesh>
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial
+          ref={material}
+          color={cyan}
+          transparent
+          opacity={0.045}
+        />
+      </lineSegments>
+    </>
   );
 }
 
@@ -326,6 +403,8 @@ function World({ active, onFailure }: ConversationSceneProps) {
   const screens = useMemo(() => [createScreen(false), createScreen(true)], []);
   const milestone = useRef("");
   const connections = useRef<Group>(null);
+  const connectionMaterial = useRef<LineBasicMaterial>(null);
+  const signalPosition = useMemo(() => new Vector3(), []);
   const activeRef = useRef(active);
   activeRef.current = active;
   const target = useMemo(() => new Vector3(), []);
@@ -346,21 +425,23 @@ function World({ active, onFailure }: ConversationSceneProps) {
     if (mobile) target.y += 1.1;
     camera.lookAt(target);
     root.current?.rotation.set(...pose.rotation);
-    signal.current?.position.set(...pose.signal);
+    signalPosition.set(...pose.signal);
+    signal.current?.position.copy(signalPosition);
     if (halo.current) halo.current.rotation.z = progress.current * 8;
     const opacity =
       0.045 + 0.125 * Math.max(0, Math.min(1, (progress.current - 0.7) / 0.3));
-    connections.current?.traverse((object) => {
-      const material = (object as Mesh).material;
-      if (material)
-        (Array.isArray(material) ? material : [material]).forEach(
-          (entry: Material) => {
-            if (entry.transparent) entry.opacity = opacity;
-          },
-        );
-    });
+    if (connectionMaterial.current)
+      connectionMaterial.current.opacity = opacity;
     if (activeRef.current) invalidate();
-  }, [camera, size.width, target, worldRotation, invalidate, screens]);
+  }, [
+    camera,
+    size.width,
+    target,
+    worldRotation,
+    invalidate,
+    screens,
+    signalPosition,
+  ]);
   useLayoutEffect(applyPose, [applyPose, active]);
   useEffect(
     () => () => screens.forEach((screen) => screen.texture.dispose()),
@@ -379,11 +460,10 @@ function World({ active, onFailure }: ConversationSceneProps) {
       connections.current.position.y = Math.sin(time * 0.4) * 0.08;
     }
     if (signal.current) {
-      const pose = cinematicScenePose(progress.current);
       signal.current.position.set(
-        pose.signal[0] + Math.sin(time * 0.7) * 0.16,
-        pose.signal[1] + Math.cos(time * 0.9) * 0.1,
-        pose.signal[2] + Math.sin(time * 0.5) * 0.1,
+        signalPosition.x + Math.sin(time * 0.7) * 0.16,
+        signalPosition.y + Math.cos(time * 0.9) * 0.1,
+        signalPosition.z + Math.sin(time * 0.5) * 0.1,
       );
       signal.current.scale.setScalar(1 + Math.sin(time * 1.8) * 0.08);
     }
@@ -439,32 +519,15 @@ function World({ active, onFailure }: ConversationSceneProps) {
           opacity={0.35}
         />
         <group ref={connections}>
-          {constellation.map((point, index) => (
-            <group key={index} position={point}>
-              <mesh>
-                <octahedronGeometry args={[index % 3 ? 0.08 : 0.13]} />
-                <meshBasicMaterial color={index % 3 ? cyan : lime} />
-              </mesh>
-              <Line
-                points={[
-                  [0, 0, 0],
-                  [-point[0], -point[1], -point[2]],
-                ]}
-                color={cyan}
-                lineWidth={0.6}
-                transparent
-                opacity={0.045}
-              />
-            </group>
-          ))}
+          <Constellation material={connectionMaterial} />
         </group>
         <group ref={signal}>
           <mesh>
-            <sphereGeometry args={[0.16, 24, 24]} />
+            <sphereGeometry args={[0.16, 16, 12]} />
             <meshBasicMaterial color="#efffc4" />
           </mesh>
           <mesh>
-            <sphereGeometry args={[0.29, 24, 24]} />
+            <sphereGeometry args={[0.29, 16, 12]} />
             <meshBasicMaterial
               color={lime}
               transparent
@@ -481,7 +544,7 @@ function World({ active, onFailure }: ConversationSceneProps) {
         <group position={[0, -2.1, -1]} rotation={[-Math.PI / 2, 0, 0]}>
           {[3.4, 5.7, 8].map((radius) => (
             <mesh key={radius}>
-              <torusGeometry args={[radius, 0.008, 8, 128]} />
+              <torusGeometry args={[radius, 0.008, 6, 96]} />
               <meshBasicMaterial color={cyan} transparent opacity={0.12} />
             </mesh>
           ))}
@@ -497,6 +560,12 @@ export default function ConversationScene({
   onFailure,
 }: ConversationSceneProps) {
   const [ready, setReady] = useState(false);
+  const [dpr, setDpr] = useState(() =>
+    Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)),
+  );
+  const reduceResolution = useCallback(() => {
+    setDpr((current) => Math.max(0.75, current - 0.25));
+  }, []);
   return (
     <SceneBoundary onFailure={onFailure}>
       <Canvas
@@ -504,9 +573,15 @@ export default function ConversationScene({
           ready ? "conversation-canvas is-ready" : "conversation-canvas"
         }
         frameloop="demand"
-        dpr={[1, 1.5]}
+        // Parent transforms animate the composition, not the drawing buffer size.
+        resize={{ scroll: false, offsetSize: true }}
+        dpr={dpr}
         camera={{ position: [-2.2, 1.5, 9], fov: 43 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
         fallback={<span />}
         onCreated={() => setReady(true)}
       >
@@ -518,6 +593,12 @@ export default function ConversationScene({
         />
         <pointLight position={[-4, 1, 3]} intensity={18} color={cyan} />
         <pointLight position={[4, 3, 2]} intensity={14} color={lime} />
+        {active && (
+          <PerformanceMonitor
+            bounds={() => [45, 58]}
+            onDecline={reduceResolution}
+          />
+        )}
         <World active={active} onFailure={onFailure} />
       </Canvas>
     </SceneBoundary>
