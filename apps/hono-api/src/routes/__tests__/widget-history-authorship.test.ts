@@ -73,7 +73,7 @@ describe("widget history authorship", () => {
     select.mockReturnValueOnce(conversationQuery).mockReturnValueOnce(historyQuery);
     const response = await app.request("/widget/conversations/conv-1/messages");
     expect(response.status).toBe(200);
-    expect(select.mock.calls[1][0]).toHaveProperty("authorType", "author_type");
+    expect(select.mock.calls[1]?.[0]).toHaveProperty("authorType", "author_type");
     expect((await response.json()).messages[0]).toMatchObject({ senderId: null, authorType: "ai" });
   });
 });
