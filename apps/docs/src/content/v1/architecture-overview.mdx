@@ -19,7 +19,7 @@ The clearest example is our own setup — we use Delivery Chat to support Delive
         <>
           <p>The Delivery Chat team signs up and creates an <strong>Organization</strong>:</p>
           <ul>
-            <li>The organization gets its own dashboard subdomain, e.g. <code>deliverychat.deliverychat.online</code></li>
+            <li>The organization gets its own dashboard workspace, e.g. <code>delivery-chat-admin.vercel.app/?tenant=deliverychat</code></li>
             <li>All applications, team members, and billing live under this single organization</li>
             <li>You can start on the Free plan and upgrade as you grow</li>
           </ul>
@@ -32,8 +32,8 @@ The clearest example is our own setup — we use Delivery Chat to support Delive
         <>
           <p>An <strong>Application</strong> is one chat widget instance, tied to the website domain where it is embedded. The Delivery Chat team runs two:</p>
           <ul>
-            <li><strong>Landing Page</strong> (domain: <code>deliverychat.online</code>) — pre-sales questions, its own colors and greeting</li>
-            <li><strong>Docs</strong> (domain: <code>docs.deliverychat.online</code>) — integration and API help, with the AI Assistant answering from our own docs</li>
+            <li><strong>Landing Page</strong> (domain: <code>delivery-chat-web.vercel.app</code>) — pre-sales questions, its own colors and greeting</li>
+            <li><strong>Docs</strong> (domain: <code>delivery-chat-docs.vercel.app</code>) — integration and API help, with the AI Assistant answering from our own docs</li>
           </ul>
           <p>Each application has independent settings: widget appearance, business hours, auto-responses, and its own <code>appId</code>. Both are managed from the same organization dashboard.</p>
         </>
@@ -56,7 +56,7 @@ The clearest example is our own setup — we use Delivery Chat to support Delive
       title: "Embed the widget",
       content: (
         <>
-          <p>Add the widget snippet to each site. The widget is embedded on your own domain (e.g. <code>deliverychat.online</code>) and talks to the Delivery Chat API at <code>api.deliverychat.online</code>. Conversations show up in your dashboard in real time.</p>
+          <p>Add the widget snippet to each site. The widget is embedded on your own domain (e.g. <code>delivery-chat-web.vercel.app</code>) and talks to the Delivery Chat API at <code>delivery-chat-api.up.railway.app</code>. Conversations show up in your dashboard in real time.</p>
         </>
       )
     }
@@ -65,7 +65,7 @@ The clearest example is our own setup — we use Delivery Chat to support Delive
 
 ## Integration Methods
 
-There are three supported ways to integrate Delivery Chat. All of them use the same API base URL, `https://api.deliverychat.online/api/v1`.
+There are three supported ways to integrate Delivery Chat. All of them use the same API base URL, `https://delivery-chat-api.up.railway.app/api/v1`.
 
 #### Option 1: Chat Widget (recommended)
 
@@ -75,7 +75,7 @@ A vanilla JavaScript embed. Drop the snippet on any page — no framework requir
 <script>
   (function(w,d,s){
     w.DeliveryChat=w.DeliveryChat||function(){(w.DeliveryChat.queue=w.DeliveryChat.queue||[]).push(arguments)};
-    var js=d.createElement(s);js.async=1;js.src='https://api.deliverychat.online/widget.js';
+    var js=d.createElement(s);js.async=1;js.src='https://delivery-chat-api.up.railway.app/widget.js';
     d.head.appendChild(js);
   })(window,document,'script');
 
@@ -94,7 +94,7 @@ import { init, getSdkApi } from "@deliverychat/sdk";
 
 init({
   appId: "YOUR_APP_ID",
-  apiBaseUrl: "https://api.deliverychat.online",
+  apiBaseUrl: "https://delivery-chat-api.up.railway.app",
 });
 
 const chat = getSdkApi();
@@ -111,7 +111,7 @@ For custom chat interfaces or server-to-server integrations. Requests are authen
 
 ```bash
 # Create a conversation
-curl -X POST https://api.deliverychat.online/api/v1/conversations \
+curl -X POST https://delivery-chat-api.up.railway.app/api/v1/conversations \
   -H "Authorization: Bearer dk_live_your_api_key" \
   -H "X-App-Id: your-app-id" \
   -H "X-Visitor-Id: 550e8400-e29b-41d4-a716-446655440000" \
@@ -119,7 +119,7 @@ curl -X POST https://api.deliverychat.online/api/v1/conversations \
   -d '{ "subject": "Hello, I need help with my order" }'
 
 # Send a message in that conversation
-curl -X POST https://api.deliverychat.online/api/v1/conversations/CONVERSATION_ID/messages \
+curl -X POST https://delivery-chat-api.up.railway.app/api/v1/conversations/CONVERSATION_ID/messages \
   -H "Authorization: Bearer dk_live_your_api_key" \
   -H "X-App-Id: your-app-id" \
   -H "X-Visitor-Id: 550e8400-e29b-41d4-a716-446655440000" \
@@ -182,7 +182,7 @@ curl -X POST https://api.deliverychat.online/api/v1/conversations/CONVERSATION_I
     title: "Organization",
     description: "Your company account",
     features: [
-      "Gets one dashboard subdomain (e.g., yourcompany.deliverychat.online)",
+      "Gets one dashboard workspace (e.g., yourcompany)",
       "Contains one or more applications",
       "Owns team members, billing, and API keys",
       "Data is isolated from every other organization"

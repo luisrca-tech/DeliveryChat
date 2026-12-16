@@ -55,7 +55,14 @@ const { requireTenantAuth, getTenantAuth } = await import("../auth.js");
 const mockGetSession = auth.api.getSession as unknown as ReturnType<
   typeof vi.fn
 >;
-const { selectMock, limitMock } = (db as any)._mocks;
+const { selectMock, limitMock } = (
+  db as unknown as {
+    _mocks: {
+      selectMock: ReturnType<typeof vi.fn>;
+      limitMock: ReturnType<typeof vi.fn>;
+    };
+  }
+)._mocks;
 
 function createApp() {
   const app = new Hono();
@@ -106,7 +113,7 @@ describe("requireTenantAuth", () => {
       }),
     );
 
-    const firstSelectCall = selectMock.mock.calls[0][0];
+    const firstSelectCall = selectMock.mock.calls[0]![0];
     const selectedColumns = Object.keys(firstSelectCall);
     expect(selectedColumns).not.toContain("email");
     expect(selectedColumns).not.toContain("image");
@@ -123,7 +130,7 @@ describe("requireTenantAuth", () => {
     await app.request("/test");
 
     expect(selectMock).toHaveBeenCalledTimes(2);
-    const memberSelectCall = selectMock.mock.calls[1][0];
+    const memberSelectCall = selectMock.mock.calls[1]![0];
     const selectedColumns = Object.keys(memberSelectCall);
     expect(selectedColumns).toContain("id");
     expect(selectedColumns).toContain("role");

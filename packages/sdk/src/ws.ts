@@ -1,5 +1,4 @@
 import { setState, getState } from "./state.js";
-import type { ConnectionError } from "./types/index.js";
 import { ConnectionEngine } from "./ConnectionEngine.js";
 import { MessageRouter } from "./MessageRouter.js";
 import { MessagePipeline } from "./MessagePipeline.js";

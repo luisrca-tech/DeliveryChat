@@ -38,7 +38,7 @@ const TENANT_ID = "tenant-1";
 const USER_ID = "user-1";
 
 function makeProvider(text: string) {
-  const generateText = vi.fn(async (_req: AIProviderRequest) => ({
+  const generateText = vi.fn<AIProviderPort["generateText"]>(async () => ({
     text,
     usage: { promptTokens: 10, completionTokens: 20 },
     finishReason: "stop",

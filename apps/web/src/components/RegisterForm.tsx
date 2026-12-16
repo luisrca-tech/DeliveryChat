@@ -15,7 +15,7 @@ import {
 import { Eye, EyeOff, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { registrationSchema, type RegistrationFormData } from "@repo/types";
 import { registerUser } from "../lib/registration";
-import { getAdminUrl } from "../lib/urls";
+import { getAdminLoginUrl } from "../lib/urls";
 
 export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -77,14 +77,11 @@ export default function RegisterForm() {
     }
 
     toast.success("Account Created Successfully!", {
-      description: "Welcome to Delivery Chat. Redirecting to your dashboard...",
+      description: "Welcome to Delivery Chat. Redirecting you to sign in...",
     });
 
-    const adminUrl = getAdminUrl(data.subdomain);
-    const loginUrl = new URL(`${adminUrl}/login`);
-    loginUrl.searchParams.set("redirect", "/onboarding/plans");
-    loginUrl.searchParams.set(
-      "message",
+    const loginUrl = getAdminLoginUrl(
+      data.subdomain,
       "Account created. Please sign in to continue.",
     );
     setTimeout(() => {
@@ -160,20 +157,15 @@ export default function RegisterForm() {
 
                   <div className="space-y-2">
                     <Label htmlFor="subdomain">
-                      Subdomain <span className="text-destructive">*</span>
+                      Workspace ID <span className="text-destructive">*</span>
                     </Label>
-                    <div className="flex gap-2 items-center">
-                      <Input
-                        id="subdomain"
-                        placeholder="your-company"
-                        {...register("subdomain")}
-                        onChange={handleSubdomainChange}
-                        className={errors.subdomain ? "border-destructive" : ""}
-                      />
-                      <span className="text-sm text-muted-foreground whitespace-nowrap">
-                        .deliverychat.online
-                      </span>
-                    </div>
+                    <Input
+                      id="subdomain"
+                      placeholder="your-company"
+                      {...register("subdomain")}
+                      onChange={handleSubdomainChange}
+                      className={errors.subdomain ? "border-destructive" : ""}
+                    />
                     {errors.subdomain ? (
                       <p className="text-sm text-destructive flex items-center gap-1">
                         <AlertCircle className="h-3 w-3" />
@@ -181,7 +173,8 @@ export default function RegisterForm() {
                       </p>
                     ) : (
                       <p className="text-sm text-muted-foreground">
-                        This will be your unique identifier
+                        Lowercase letters, numbers and hyphens. You'll enter it
+                        to sign in.
                       </p>
                     )}
                   </div>

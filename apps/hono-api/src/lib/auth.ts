@@ -14,10 +14,9 @@ import { getMemberLimitByPlan } from "./planLimits.js";
 import { createTrustedOrigins } from "./auth/origins.js";
 import { getAuthBaseURL } from "./auth/baseUrl.js";
 import { getAdvancedOptions } from "./auth/advanced.js";
-import {
-  getUiHostFromHeaders,
-  getUiOriginFromHeaders,
-} from "./requestContext.js";
+import { getTenantSlugFromExplicitHeader } from "./requestContext.js";
+import { buildAdminUrl } from "./adminUrlFromEnv.js";
+import { ANONYMOUS_EMAIL_DOMAIN } from "../features/chat/visitor.service.js";
 import {
   sendPasswordChangedEmail,
   sendResetPasswordEmail,
@@ -28,85 +27,40 @@ import {
 const trustedOrigins = createTrustedOrigins();
 const baseURL = getAuthBaseURL(env);
 
+/**
+ * Absolute admin URL (`path` included) for one of the user's organizations.
+ * Prefers `preferredSlug` (the tenant the request came from) when the user is
+ * a member of it, otherwise falls back to the first membership.
+ */
 export async function getUserAdminUrl(
   userId: string,
-  headers: Headers,
+  path: string,
+  preferredSlug?: string | null,
 ): Promise<string> {
-  try {
-    const result = await db
-      .select({
-        slug: organizationSchema.slug,
-      })
-      .from(member)
-      .innerJoin(
-        organizationSchema,
-        eq(member.organizationId, organizationSchema.id),
-      )
-      .where(eq(member.userId, userId))
-      .limit(1);
+  const memberships = await db
+    .select({ slug: organizationSchema.slug })
+    .from(member)
+    .innerJoin(
+      organizationSchema,
+      eq(member.organizationId, organizationSchema.id),
+    )
+    .where(eq(member.userId, userId));
 
-    if (result.length === 0 || !result[0]?.slug) {
-      throw new Error(
-        "User has no organization membership or organization has no slug",
-      );
-    }
+  const slugs = memberships
+    .map((row) => row.slug)
+    .filter((slug): slug is string => Boolean(slug));
 
-    const subdomain = result[0].slug;
+  const slug =
+    (preferredSlug && slugs.includes(preferredSlug) ? preferredSlug : null) ??
+    slugs[0];
 
-    const uiOrigin = getUiOriginFromHeaders(headers);
-    const uiHost = getUiHostFromHeaders(headers);
-
-    const protocol = (() => {
-      if (uiOrigin) {
-        try {
-          return new URL(uiOrigin).protocol;
-        } catch {
-          return null;
-        }
-      }
-      if (
-        uiHost === "localhost" ||
-        uiHost?.startsWith("localhost:") ||
-        uiHost?.endsWith(".localhost") ||
-        uiHost?.includes(".localhost:")
-      ) {
-        return "http:";
-      }
-      return "https:";
-    })();
-
-    if (
-      uiHost === "localhost" ||
-      uiHost?.startsWith("localhost:") ||
-      uiHost?.endsWith(".localhost") ||
-      uiHost?.includes(".localhost:")
-    ) {
-      return `http://${subdomain}.localhost:3000`;
-    }
-
-    if (uiHost?.endsWith(".vercel.app")) {
-      const hostname = uiHost.split(":")[0]?.toLowerCase() ?? "";
-      const labels = hostname.split(".").filter(Boolean);
-      const first = labels[0] ?? "";
-      const rest = labels.slice(1).join(".");
-
-      if (first.includes("---")) {
-        const suffix = first.split("---").slice(1).join("---");
-        const deploymentHost = `${suffix}.${rest}`;
-        return `${protocol}//${subdomain}---${deploymentHost}`;
-      }
-
-      return `${protocol}//${subdomain}---${hostname}`;
-    }
-
-    const hostname = (uiHost ?? "").split(":")[0]?.toLowerCase() ?? "";
-    const parts = hostname.split(".").filter(Boolean);
-    const baseDomain = parts.length <= 2 ? hostname : parts.slice(1).join(".");
-    return `${protocol}//${subdomain}.${baseDomain}`;
-  } catch (error) {
-    console.error("[Auth] Error building admin URL:", error);
-    throw error;
+  if (!slug) {
+    throw new Error(
+      "User has no organization membership or organization has no slug",
+    );
   }
+
+  return buildAdminUrl(slug, path);
 }
 
 export const auth = betterAuth({
@@ -128,8 +82,11 @@ export const auth = betterAuth({
     async sendResetPassword({ user, token }, request) {
       try {
         const headers = request?.headers ?? new Headers();
-        const adminBaseUrl = await getUserAdminUrl(user.id, headers);
-        const resetUrl = `${adminBaseUrl}/reset-password?token=${token}`;
+        const resetUrl = await getUserAdminUrl(
+          user.id,
+          `/reset-password?token=${encodeURIComponent(token)}`,
+          getTenantSlugFromExplicitHeader(headers),
+        );
 
         await sendResetPasswordEmail({
           email: user.email,
@@ -157,7 +114,7 @@ export const auth = betterAuth({
   },
   plugins: [
     anonymous({
-      emailDomainName: "anonymous.deliverychat.online",
+      emailDomainName: ANONYMOUS_EMAIL_DOMAIN,
     }),
     bearer({ requireSignature: true }),
     emailOTP({
@@ -191,13 +148,11 @@ export const auth = betterAuth({
           data.role,
         );
         // Link points to the admin frontend, which calls acceptInvitation client-side
-        const orgSlug = data.organization.slug;
-        const isDev = process.env.NODE_ENV !== "production";
-        const adminHost = isDev
-          ? `http://${orgSlug}.localhost:3000`
-          : `https://${orgSlug}.deliverychat.online`;
-        const inviteLink = `${adminHost}/accept-invitation?invitationId=${data.id}`;
         try {
+          const inviteLink = buildAdminUrl(
+            data.organization.slug,
+            `/accept-invitation?invitationId=${encodeURIComponent(data.id)}`,
+          );
           await sendOrganizationInvitationEmail({
             email: data.email,
             inviterName: data.inviter.user.name,

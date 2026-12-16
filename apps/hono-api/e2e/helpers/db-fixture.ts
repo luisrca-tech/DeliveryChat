@@ -6,7 +6,7 @@
  * Run with: infisical run --path=/hono-api -- npx playwright test
  */
 import { randomUUID } from "node:crypto";
-import { eq, and, inArray, sql } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "../../src/db/index";
 import { organization } from "../../src/db/schema/organization";
 import { user } from "../../src/db/schema/users";

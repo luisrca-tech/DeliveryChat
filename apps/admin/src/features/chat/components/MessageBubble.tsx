@@ -101,9 +101,12 @@ export function MessageBubble({ message, isSelf, onEdit, onDelete }: Props) {
 
   const handleCopy = () => {
     if (isLexical && message.contentHtml) {
-      const tmp = document.createElement("div");
-      tmp.innerHTML = message.contentHtml;
-      navigator.clipboard.writeText(tmp.textContent ?? message.content);
+      // DOMParser documents are inert: no scripts run and no resources load.
+      const doc = new DOMParser().parseFromString(
+        message.contentHtml,
+        "text/html",
+      );
+      navigator.clipboard.writeText(doc.body.textContent ?? message.content);
     } else {
       navigator.clipboard.writeText(message.content);
     }
@@ -174,6 +177,7 @@ export function MessageBubble({ message, isSelf, onEdit, onDelete }: Props) {
             onChange={(e) => setEditContent(e.target.value)}
             onKeyDown={handleKeyDown}
             className="w-full min-h-[36px] max-h-[120px] resize-none rounded-md border bg-background px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- editor opens on an explicit Edit action
             autoFocus
           />
           <div className="flex justify-end gap-1">
@@ -210,6 +214,7 @@ export function MessageBubble({ message, isSelf, onEdit, onDelete }: Props) {
           <>
             <div
               className={`rich-text-content ${isSelf ? "rich-text-content--self" : "rich-text-content--other"}`}
+              // eslint-disable-next-line no-restricted-syntax -- server contentHtml is sanitized (sanitize-html); the client fallback escapes text and allowlists link schemes; see docs/xss-hardening.md
               dangerouslySetInnerHTML={{ __html: html }}
             />
             {message.editedAt && (

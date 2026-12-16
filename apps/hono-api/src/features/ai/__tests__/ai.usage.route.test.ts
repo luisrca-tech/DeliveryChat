@@ -17,7 +17,6 @@ vi.mock("../../../env.js", () => ({
 }));
 
 let mockAuthContext: unknown = null;
-let mockRoleMinimum = "admin";
 
 vi.mock("../../../lib/middleware/auth.js", () => ({
   requireTenantAuth:

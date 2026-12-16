@@ -55,6 +55,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "eslint": "^9.39.1",
     "hono-api": "*",
     "jsdom": "^27.0.0",
     "typescript": "^5.7.2",

@@ -100,14 +100,15 @@ describe("email templates", () => {
       React.createElement(AiAddonActivatedEmail, {
         amount: "120.00",
         currency: "brl",
-        settingsUrl: "https://acme.deliverychat.online/settings/billing",
+        settingsUrl:
+          "https://delivery-chat-admin.vercel.app/settings/billing?tenant=acme",
       }),
     );
     const aiAddonText = toPlainText(aiAddon);
     expect(aiAddonText).toContain("120.00");
     expect(aiAddonText).toContain("BRL");
     expect(aiAddon).toContain(
-      "https://acme.deliverychat.online/settings/billing",
+      "https://delivery-chat-admin.vercel.app/settings/billing?tenant=acme",
     );
   });
 

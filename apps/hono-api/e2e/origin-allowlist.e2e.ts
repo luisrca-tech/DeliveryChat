@@ -84,14 +84,7 @@ test.describe("Origin Allow-List: Admin CRUD + Widget Enforcement", () => {
     expect(afterBody.error).toBe("origin_not_allowed");
   });
 
-  test("PATCH /applications/:id updates allowedOrigins", async ({
-    request,
-  }) => {
-    const patchHeaders = {
-      "Content-Type": "application/json",
-      "X-Tenant-Slug": testData.org.slug,
-    };
-
+  test("PATCH /applications/:id updates allowedOrigins", async () => {
     // The admin PATCH endpoint requires auth — since we can't get a session
     // cookie in E2E without login flow, we verify the DB-level update directly
     const newOrigins = ["patched.example.com", "*.staging.example.com"];

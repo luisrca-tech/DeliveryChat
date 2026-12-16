@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_system")({
         to: "/login",
         search: {
           error: "access_denied",
-          message: "Subdomain is required",
+          message: "Workspace is required",
           redirect: undefined,
         },
       });

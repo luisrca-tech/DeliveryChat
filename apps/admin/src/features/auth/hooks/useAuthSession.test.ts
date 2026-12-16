@@ -51,17 +51,17 @@ describe("useAuthSession", () => {
     vi.mocked(authClient.getSession).mockResolvedValue({
       data: { session: mockSession, user: mockUser },
       error: null,
-    } as any);
+    } as never);
 
     vi.mocked(authClient.organization.list).mockResolvedValue({
       data: [mockOrg, { id: "org_2", slug: "other", name: "Other" }],
       error: null,
-    } as any);
+    } as never);
 
     vi.mocked(authClient.organization.setActive).mockResolvedValue({
       data: mockOrg,
       error: null,
-    } as any);
+    } as never);
 
     const { result } = renderHook(() => useAuthSession(), {
       wrapper: createWrapper(),
@@ -83,7 +83,7 @@ describe("useAuthSession", () => {
     vi.mocked(authClient.getSession).mockResolvedValue({
       data: null,
       error: null,
-    } as any);
+    } as never);
 
     const { result } = renderHook(() => useAuthSession(), {
       wrapper: createWrapper(),
@@ -102,12 +102,12 @@ describe("useAuthSession", () => {
         user: { id: "u1" },
       },
       error: null,
-    } as any);
+    } as never);
 
     vi.mocked(authClient.organization.list).mockResolvedValue({
       data: [{ id: "org_2", slug: "other-tenant", name: "Other" }],
       error: null,
-    } as any);
+    } as never);
 
     const { result } = renderHook(() => useAuthSession(), {
       wrapper: createWrapper(),

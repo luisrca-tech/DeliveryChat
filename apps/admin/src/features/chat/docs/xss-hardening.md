@@ -5,7 +5,7 @@
 
 ## Rule
 
-`dangerouslySetInnerHTML` is forbidden across `apps/admin/src/`. React's default JSX escaping is the only supported render path for message content. ESLint (`no-restricted-syntax`) flags any reintroduction; the same rule also bans `innerHTML`, `outerHTML`, and `insertAdjacentHTML` so escape hatches below React are covered too.
+`dangerouslySetInnerHTML` is forbidden across `apps/admin/src/` except for the single audited rich-text sink listed under Audit below. React's default JSX escaping is the default render path for message content. ESLint (`no-restricted-syntax`) flags any reintroduction; the same rule also bans `innerHTML`, `outerHTML`, and `insertAdjacentHTML` so escape hatches below React are covered too.
 
 ## Why
 
@@ -13,7 +13,9 @@ Visitor messages arrive in the admin app unfiltered — anything a visitor types
 
 ## Audit
 
-`apps/admin/src/` contains zero occurrences of `dangerouslySetInnerHTML`. Grep-based CI check is implicit in the ESLint rule — any new occurrence fails lint.
+`apps/admin/src/` contains exactly one approved `dangerouslySetInnerHTML` site, in `components/MessageBubble.tsx`, which renders rich message `contentHtml` (Lexical messages and AI replies). That HTML is produced server-side and passed through `sanitize-html` with an allowlist (`apps/hono-api/src/features/chat/lexicalSerializer.ts`, `markdownSerializer.ts`). The rule is disabled on that single line with a justification comment; any other occurrence fails lint.
+
+Copy-to-clipboard extracts text from `contentHtml` with `DOMParser`, whose documents are inert (no script execution or resource loading), instead of assigning `innerHTML` to a live element.
 
 ## Test
 

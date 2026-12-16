@@ -43,20 +43,3 @@ export function getTenantSlugFromExplicitHeader(
 
   return slug;
 }
-
-export function getUiOriginFromHeaders(headers: Headers): string | null {
-  const origin = headers.get("origin");
-  if (origin) return origin;
-
-  const referer = headers.get("referer");
-  if (referer) {
-    try {
-      const url = new URL(referer);
-      return url.origin;
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
-}

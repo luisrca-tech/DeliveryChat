@@ -8,7 +8,7 @@ Add this snippet to your HTML (before \`</body>\` or in \`<head>\` with async):
 <script>
   (function(w,d,s){
     w.DeliveryChat=w.DeliveryChat||function(){(w.DeliveryChat.queue=w.DeliveryChat.queue||[]).push(arguments)};
-    var js=d.createElement(s);js.async=1;js.src='https://api.deliverychat.online/widget.js';
+    var js=d.createElement(s);js.async=1;js.src='https://delivery-chat-api.up.railway.app/widget.js';
     d.head.appendChild(js);
   })(window,document,'script');
 

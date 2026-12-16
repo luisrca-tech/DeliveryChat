@@ -21,8 +21,8 @@ export type DocEntry = {
   content: string;
 };
 
-/** Public docs site — a plain constant (no env var exists for it). */
-const DOCS_BASE_URL = "https://docs.deliverychat.online/v1";
+/** Public docs site — a plain constant, kept in sync with apps/docs hosting. */
+const DOCS_BASE_URL = "https://delivery-chat-docs.vercel.app/v1";
 
 /** Content payloads are capped so tool responses stay compact (~8KB). */
 const MAX_CONTENT_CHARS = 8000;
@@ -146,7 +146,12 @@ export function createDocsRoute(corpus: DocEntry[] = defaultCorpus) {
       scored.sort((a, b) => b.score - a.score);
       const results = scored
         .slice(0, MAX_SEARCH_RESULTS)
-        .map(({ score: _score, ...rest }) => rest);
+        .map(({ slug, title, url, snippet }) => ({
+          slug,
+          title,
+          url,
+          snippet,
+        }));
 
       return c.json({ results });
     })

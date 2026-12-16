@@ -10,10 +10,7 @@ import {
   getTenantSlugFromExplicitHeader,
   getTenantSlugFromHeaders,
 } from "../requestContext.js";
-import {
-  resolveLoginOutcome,
-  getStatusSpecificErrorMessage,
-} from "../accountLifecycle.js";
+import { resolveLoginOutcome } from "../accountLifecycle.js";
 import {
   verifyApiKey,
   touchLastUsed,

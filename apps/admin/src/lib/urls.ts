@@ -58,7 +58,7 @@ export function getSubdomainUrl(path: string): string {
 }
 
 const DOCS_URL_LOCAL = "http://localhost:3003";
-const DOCS_URL_PRODUCTION = "https://docs.deliverychat.online/";
+const DOCS_URL_PRODUCTION_DEFAULT = "https://delivery-chat-docs.vercel.app/";
 
 export function getDocumentationUrl(): string {
   if (import.meta.env.DEV) {
@@ -69,5 +69,5 @@ export function getDocumentationUrl(): string {
     return DOCS_URL_LOCAL;
   }
 
-  return DOCS_URL_PRODUCTION;
+  return import.meta.env.VITE_DOCS_URL || DOCS_URL_PRODUCTION_DEFAULT;
 }

@@ -2,10 +2,10 @@
  * CORS origin pattern matching utility
  *
  * Supports patterns from Infisical ALLOWED_ORIGINS:
- * - Wildcard subdomains: "https://*.vercel.app"
+ * - Exact matches: "https://delivery-chat-admin.vercel.app"
+ * - Wildcard subdomains: "https://*.example.com"
  * - Port wildcards: "http://localhost:*"
- * - Exact matches: "https://deliverychat.online"
- * - Regex: "re:^https://[a-z0-9-]+---.+\\.vercel\\.app$"
+ * - Regex: "re:^https://delivery-chat-admin-[a-z0-9-]+\\.vercel\\.app$"
  */
 
 function hostnameMatches(hostname: string, pattern: string): boolean {

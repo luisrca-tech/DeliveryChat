@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type PluginOption } from "vite";
 import viteTsConfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
 
@@ -24,6 +24,9 @@ const config = defineConfig({
   define: {
     "import.meta.env.VITE_FAVICON_HREF": JSON.stringify(faviconHrefWithMtime()),
   },
+  // Plugins may resolve another install of vite (bun's layout differs between
+  // versions and the root hoists vite 8), so their Plugin type is nominally
+  // distinct from this app's vite. They are runtime-compatible.
   plugins: [
     devtools({
       eventBusConfig: {
@@ -37,7 +40,7 @@ const config = defineConfig({
     tanstackStart(),
     viteReact(),
     nitro(),
-  ],
+  ] as PluginOption[],
   resolve: {
     dedupe: [
       "react",

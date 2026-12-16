@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  # PR runs share a group per ref and supersede each other; each push to main
+  # gets its own group (per SHA) so every commit keeps a result for Railway's
+  # "Wait for CI".
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Build, lint, type-check and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # No secrets: env validation is skipped and every value below is a
+      # placeholder. Unit tests mock the database and external services, so no
+      # database or secret is needed.
+      SKIP_ENV_VALIDATION: "true"
+      TURBO_TELEMETRY_DISABLED: "1"
+      VITE_API_URL: http://localhost:8000
+      PUBLIC_API_URL: http://localhost:8000
+      PUBLIC_ADMIN_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.20
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Type-check
+        run: bun run check-types
+
+      - name: Test
+        run: bun run test -- --concurrency=1

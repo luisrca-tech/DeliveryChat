@@ -2,6 +2,23 @@ import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
 /**
+ * `ADMIN_URL` must be an http(s) URL, optionally with a `[tenant]` template.
+ * Kept inline: drizzle.config.ts loads this file through esbuild-register,
+ * which cannot resolve relative `.js` specifiers to `.ts` sources.
+ */
+export function isValidAdminUrlSetting(value: string): boolean {
+  const probe = value
+    .replaceAll("[tenant]", "tenant")
+    .replaceAll("<tenant>", "tenant");
+  try {
+    const url = new URL(probe);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Environment variables schema for hono-api.
  * Secrets are loaded from Infisical via CLI (infisical run).
  */
@@ -14,6 +31,14 @@ export const env = createEnv({
     PORT: z.string().optional(),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.string().url(),
+    ADMIN_URL: z
+      .string()
+      .refine(isValidAdminUrlSetting, {
+        message:
+          "ADMIN_URL must be an http(s) URL, optionally with a [tenant] template",
+      })
+      .optional(),
+    ADMIN_TENANT_MODE: z.enum(["query", "subdomain"]).optional(),
     RESEND_API_KEY: z.string().min(1),
     RESEND_EMAIL_TO: z.string().email(),
     ALLOWED_ORIGINS: z
@@ -65,6 +90,8 @@ export const env = createEnv({
     PORT: process.env.PORT,
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+    ADMIN_URL: process.env.ADMIN_URL,
+    ADMIN_TENANT_MODE: process.env.ADMIN_TENANT_MODE,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     RESEND_EMAIL_TO: process.env.RESEND_EMAIL_TO,
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,

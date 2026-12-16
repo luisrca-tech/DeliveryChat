@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { subdomainSchema } from "../schemas/subdomain";
 import type { SubdomainFormData } from "../types/subdomain";
 import { checkTenantExists } from "../lib/subdomain.client";
+import { buildTenantEntryUrl } from "../lib/tenantEntryUrl";
+import { getTenantUrlMode, persistTenant } from "@/lib/subdomain";
 
 export function useSubdomain() {
   const [isValidating, setIsValidating] = useState(false);
@@ -39,7 +41,7 @@ export function useSubdomain() {
     if (!exists) {
       setError("subdomain", {
         type: "manual",
-        message: "Tenant not found. Please check the subdomain and try again.",
+        message: "Workspace not found. Check the ID and try again.",
       });
     } else {
       clearErrors("subdomain");
@@ -60,21 +62,14 @@ export function useSubdomain() {
   const onSubmit = (data: SubdomainFormData) => {
     if (!tenantExists) return;
 
-    const currentHost = window.location.host;
-    const protocol = window.location.protocol;
-    const port = currentHost.includes(":") ? currentHost.split(":")[1] : "";
+    const mode = getTenantUrlMode();
+    if (mode === "query") persistTenant(data.subdomain);
 
-    let baseDomain: string;
-    if (currentHost.includes("localhost")) {
-      baseDomain = `localhost${port ? `:${port}` : ""}`;
-    } else {
-      const parts = currentHost.split(".");
-      baseDomain = parts.slice(-2).join(".");
-      if (port) baseDomain += `:${port}`;
-    }
-
-    const newUrl = `${protocol}//${data.subdomain}.${baseDomain}${window.location.pathname}${window.location.search}`;
-    window.location.href = newUrl;
+    window.location.href = buildTenantEntryUrl(
+      new URL(window.location.href),
+      data.subdomain,
+      mode,
+    );
   };
 
   const canSubmit =

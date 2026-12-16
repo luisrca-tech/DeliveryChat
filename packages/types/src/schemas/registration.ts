@@ -8,6 +8,7 @@ export const registrationSchema = z
       .toLowerCase()
       .trim()
       .min(1, "Subdomain is required")
+      .max(63, "Subdomain must be at most 63 characters")
       .regex(
         /^[a-z0-9-]+$/,
         "Only lowercase letters, numbers, and hyphens allowed",

@@ -57,7 +57,7 @@ describe("InterviewQuestionBlock", () => {
         round={2}
         guardrailAction="pushback_garbage"
       >
-        Let's go again — what words does your brand never use?
+        Let&apos;s go again — what words does your brand never use?
       </InterviewQuestionBlock>,
     );
     const eyebrow = screen.getByText(/Let's refocus · Brand Voice/i);
@@ -71,7 +71,7 @@ describe("InterviewQuestionBlock", () => {
         round={4}
         guardrailAction="redirect_scope"
       >
-        Let's circle back — who is the assistant talking to?
+        Let&apos;s circle back — who is the assistant talking to?
       </InterviewQuestionBlock>,
     );
     const eyebrow = screen.getByText(/Staying on track · Audience/i);

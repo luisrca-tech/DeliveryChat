@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getAbsoluteUrl,
+  getAdminLoginUrl,
   getAdminUrl,
   getApiUrl,
   getDocumentationUrl,
@@ -42,32 +43,62 @@ describe("getAdminUrl", () => {
     it("auto-prefixes the tenant on a bare root host", () => {
       stubAdminUrl("https://deliverychat.online");
 
-      expect(getAdminUrl("codewise")).toBe(
-        "https://codewise.deliverychat.online",
+      expect(getAdminUrl("codewise", "/login")).toBe(
+        "https://codewise.deliverychat.online/login",
       );
     });
 
     it("substitutes the [tenant] placeholder when present", () => {
       stubAdminUrl("https://[tenant].deliverychat.online");
 
-      expect(getAdminUrl("codewise")).toBe(
-        "https://codewise.deliverychat.online",
+      expect(getAdminUrl("codewise", "/login")).toBe(
+        "https://codewise.deliverychat.online/login",
       );
     });
 
     it("substitutes the <tenant> placeholder when present", () => {
       stubAdminUrl("https://<tenant>.deliverychat.online");
 
-      expect(getAdminUrl("codewise")).toBe(
-        "https://codewise.deliverychat.online",
+      expect(getAdminUrl("codewise", "/login")).toBe(
+        "https://codewise.deliverychat.online/login",
       );
     });
 
     it("normalizes tenant casing and trailing slashes", () => {
       stubAdminUrl("https://deliverychat.online/");
 
-      expect(getAdminUrl("  CodeWise  ")).toBe(
-        "https://codewise.deliverychat.online",
+      expect(getAdminUrl("  CodeWise  ", "/login")).toBe(
+        "https://codewise.deliverychat.online/login",
+      );
+    });
+  });
+
+  describe("single admin host", () => {
+    it("carries the tenant as ?tenant on a vercel.app admin host", () => {
+      setProdHostname("delivery-chat-web.vercel.app");
+      stubAdminUrl("https://delivery-chat-admin.vercel.app");
+
+      expect(getAdminUrl("CodeWise", "/login")).toBe(
+        "https://delivery-chat-admin.vercel.app/login?tenant=codewise",
+      );
+    });
+
+    it("honors PUBLIC_ADMIN_TENANT_MODE=query on a custom domain", () => {
+      stubAdminUrl("https://admin.example.com");
+      vi.stubEnv("PUBLIC_ADMIN_TENANT_MODE", "query");
+
+      expect(getAdminUrl("codewise", "/login")).toBe(
+        "https://admin.example.com/login?tenant=codewise",
+      );
+    });
+  });
+
+  describe("local development", () => {
+    it("uses the tenant localhost subdomain", () => {
+      setProdHostname("localhost");
+
+      expect(getAdminUrl("codewise", "/login")).toBe(
+        "http://codewise.localhost:3000/login",
       );
     });
   });
@@ -76,7 +107,7 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL points at the api host", () => {
       stubAdminUrl("https://api.deliverychat.online");
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL.*reserved subdomain/i,
       );
     });
@@ -84,7 +115,7 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL points at the api-dev host", () => {
       stubAdminUrl("https://api-dev.deliverychat.online");
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL.*reserved subdomain/i,
       );
     });
@@ -92,7 +123,7 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL points at the www host", () => {
       stubAdminUrl("https://www.deliverychat.online");
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL.*reserved subdomain/i,
       );
     });
@@ -100,8 +131,8 @@ describe("getAdminUrl", () => {
     it("does not flag hosts that merely contain 'api' as a substring", () => {
       stubAdminUrl("https://rapidly.deliverychat.online");
 
-      expect(getAdminUrl("codewise")).toBe(
-        "https://codewise.rapidly.deliverychat.online",
+      expect(getAdminUrl("codewise", "/login")).toBe(
+        "https://codewise.rapidly.deliverychat.online/login",
       );
     });
   });
@@ -110,10 +141,40 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL is missing in production", () => {
       stubAdminUrl(undefined);
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL is required/i,
       );
     });
+  });
+});
+
+describe("getAdminLoginUrl", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    restoreLocation();
+  });
+
+  it("builds the post-signup login URL on the single admin host", () => {
+    setProdHostname("delivery-chat-web.vercel.app");
+    stubAdminUrl("https://delivery-chat-admin.vercel.app");
+
+    const url = new URL(getAdminLoginUrl("acme", "Email verified."));
+
+    expect(url.origin).toBe("https://delivery-chat-admin.vercel.app");
+    expect(url.pathname).toBe("/login");
+    expect(url.searchParams.get("tenant")).toBe("acme");
+    expect(url.searchParams.get("redirect")).toBe("/onboarding/plans");
+    expect(url.searchParams.get("message")).toBe("Email verified.");
+  });
+
+  it("builds the post-signup login URL on the localhost subdomain", () => {
+    setProdHostname("localhost");
+
+    const url = new URL(getAdminLoginUrl("acme", "Hi"));
+
+    expect(url.host).toBe("acme.localhost:3000");
+    expect(url.pathname).toBe("/login");
+    expect(url.searchParams.has("tenant")).toBe(false);
   });
 });
 
@@ -154,30 +215,31 @@ describe("getApiUrl", () => {
 
 describe("getSiteUrl", () => {
   it("returns the canonical production origin without a trailing slash", () => {
-    expect(getSiteUrl()).toBe("https://www.deliverychat.online");
+    expect(getSiteUrl()).toBe("https://delivery-chat-web.vercel.app");
   });
 });
 
 describe("getAbsoluteUrl", () => {
   it("joins an absolute path onto the canonical origin", () => {
     expect(getAbsoluteUrl("/og-image.png")).toBe(
-      "https://www.deliverychat.online/og-image.png",
+      "https://delivery-chat-web.vercel.app/og-image.png",
     );
   });
 
   it("tolerates a path without a leading slash", () => {
     expect(getAbsoluteUrl("og-image.png")).toBe(
-      "https://www.deliverychat.online/og-image.png",
+      "https://delivery-chat-web.vercel.app/og-image.png",
     );
   });
 
   it("returns the bare origin for the root path", () => {
-    expect(getAbsoluteUrl("/")).toBe("https://www.deliverychat.online/");
+    expect(getAbsoluteUrl("/")).toBe("https://delivery-chat-web.vercel.app/");
   });
 });
 
 describe("getDocumentationUrl", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     restoreLocation();
   });
 
@@ -185,5 +247,14 @@ describe("getDocumentationUrl", () => {
     setProdHostname("localhost");
 
     expect(getDocumentationUrl()).toBe("http://localhost:3003");
+  });
+
+  it("returns the free docs host in production", () => {
+    vi.stubEnv("DEV", false);
+    setProdHostname("delivery-chat-web.vercel.app");
+
+    expect(getDocumentationUrl()).toBe(
+      "https://delivery-chat-docs.vercel.app/",
+    );
   });
 });

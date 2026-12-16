@@ -413,4 +413,83 @@ describe("serializeLexicalJsonToHtml", () => {
       '<p><a href="https://auto.com">auto link</a></p>',
     );
   });
+
+  it("drops hrefs with schemes the server sanitizer would reject", () => {
+    const linkTo = (url: string) =>
+      JSON.stringify({
+        root: {
+          type: "root",
+          children: [
+            {
+              type: "paragraph",
+              children: [
+                {
+                  type: "link",
+                  url,
+                  children: [{ type: "text", text: "x", format: 0 }],
+                },
+              ],
+            },
+          ],
+        },
+      });
+
+    expect(serializeLexicalJsonToHtml(linkTo("javascript:alert(1)"))).toBe(
+      "<p><a>x</a></p>",
+    );
+    expect(serializeLexicalJsonToHtml(linkTo(" JaVaScRiPt:alert(1)"))).toBe(
+      "<p><a>x</a></p>",
+    );
+    expect(serializeLexicalJsonToHtml(linkTo("data:text/html,hi"))).toBe(
+      "<p><a>x</a></p>",
+    );
+    expect(serializeLexicalJsonToHtml(linkTo("mailto:a@b.co"))).toBe(
+      '<p><a href="mailto:a@b.co">x</a></p>',
+    );
+    expect(serializeLexicalJsonToHtml(linkTo("/relative/path"))).toBe(
+      '<p><a href="/relative/path">x</a></p>',
+    );
+  });
+
+  it("never lets a heading tag inject markup", () => {
+    const json = JSON.stringify({
+      root: {
+        type: "root",
+        children: [
+          {
+            type: "heading",
+            tag: "h1><img src=x onerror=alert(1)><h1",
+            children: [{ type: "text", text: "Title", format: 0 }],
+          },
+        ],
+      },
+    });
+    const html = serializeLexicalJsonToHtml(json);
+    expect(html).not.toContain("<img");
+    expect(html).toBe("<h1>Title</h1>");
+  });
+
+  it("adds noopener when a link opens a new target without rel", () => {
+    const json = JSON.stringify({
+      root: {
+        type: "root",
+        children: [
+          {
+            type: "paragraph",
+            children: [
+              {
+                type: "link",
+                url: "https://a.co",
+                target: "_blank",
+                children: [{ type: "text", text: "x", format: 0 }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    expect(serializeLexicalJsonToHtml(json)).toBe(
+      '<p><a href="https://a.co" target="_blank" rel="noopener noreferrer">x</a></p>',
+    );
+  });
 });

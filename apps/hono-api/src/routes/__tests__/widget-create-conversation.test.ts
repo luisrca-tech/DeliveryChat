@@ -41,7 +41,8 @@ vi.mock("../../features/chat/visitor.service.js", () => ({
   resolveOrCreateVisitor: vi.fn(),
 }));
 vi.mock("../../lib/middleware/widgetAuth.js", () => ({
-  requireWidgetAuth: () => async (_c: any, next: () => Promise<void>) => next(),
+  requireWidgetAuth: () => async (_c: unknown, next: () => Promise<void>) =>
+    next(),
   getWidgetAuth: () => ({
     organizationId: ORG_ID,
     application: { id: APP_ID, organizationId: ORG_ID },
@@ -49,7 +50,7 @@ vi.mock("../../lib/middleware/widgetAuth.js", () => ({
 }));
 vi.mock("../../lib/middleware/visitorRateLimit.js", () => ({
   createVisitorRateLimitMiddleware:
-    () => async (_c: any, next: () => Promise<void>) =>
+    () => async (_c: unknown, next: () => Promise<void>) =>
       next(),
 }));
 vi.mock("../../lib/middleware/visitorRateLimitInstance.js", () => ({

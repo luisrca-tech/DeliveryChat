@@ -59,7 +59,8 @@ function serializeNode(node: LexicalNode, insideCodeBlock = false): string {
       return `<p>${serializeChildren(node)}</p>`;
 
     case "heading": {
-      const tag = node.tag ?? "h1";
+      // Only h1-h6: the tag comes from untrusted JSON and is not escaped.
+      const tag = /^h[1-6]$/.test(node.tag ?? "") ? node.tag : "h1";
       return `<${tag}>${serializeChildren(node)}</${tag}>`;
     }
 
@@ -93,15 +94,31 @@ function serializeNode(node: LexicalNode, insideCodeBlock = false): string {
 
     case "link":
     case "autolink": {
-      const href = node.url ? ` href="${escapeHtml(node.url)}"` : "";
+      const href =
+        node.url && isSafeHref(node.url)
+          ? ` href="${escapeHtml(node.url)}"`
+          : "";
       const target = node.target ? ` target="${escapeHtml(node.target)}"` : "";
-      const rel = node.rel ? ` rel="${escapeHtml(node.rel)}"` : "";
+      const relValue = node.rel || (node.target ? "noopener noreferrer" : "");
+      const rel = relValue ? ` rel="${escapeHtml(relValue)}"` : "";
       return `<a${href}${target}${rel}>${serializeChildren(node)}</a>`;
     }
 
     default:
       return serializeChildren(node);
   }
+}
+
+/** Same schemes the API's sanitize-html config allows (http, https, mailto). */
+const SAFE_HREF_SCHEMES = new Set(["http:", "https:", "mailto:"]);
+
+function isSafeHref(url: string): boolean {
+  // Strip whitespace and control characters browsers ignore inside schemes.
+  // eslint-disable-next-line no-control-regex -- intentional control-char strip
+  const normalized = url.replace(/[\u0000-\u0020]/g, "");
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(normalized)?.[1];
+  if (!scheme) return true; // relative URL or fragment
+  return SAFE_HREF_SCHEMES.has(`${scheme.toLowerCase()}:`);
 }
 
 function serializeChildren(node: LexicalNode): string {

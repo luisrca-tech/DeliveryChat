@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -50,15 +50,21 @@ export function EditApplicationDialog({
   onSubmit,
   submitting,
 }: EditApplicationDialogProps) {
-  const [allowedOrigins, setAllowedOrigins] = useState<string[]>([]);
+  const [allowedOrigins, setAllowedOrigins] = useState<string[]>(
+    () => application?.allowedOrigins ?? [],
+  );
   const [newOrigin, setNewOrigin] = useState("");
   const [originError, setOriginError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (application) {
-      setAllowedOrigins(application.allowedOrigins ?? []);
-    }
-  }, [application?.id]);
+  // Reset the editable origins when a different application is loaded,
+  // adjusting state during render instead of syncing it in an effect.
+  const [syncedApplicationId, setSyncedApplicationId] = useState(
+    application?.id,
+  );
+  if (application && application.id !== syncedApplicationId) {
+    setSyncedApplicationId(application.id);
+    setAllowedOrigins(application.allowedOrigins ?? []);
+  }
 
   const form = useForm<EditApplicationFormValues>({
     resolver: zodResolver(schema),

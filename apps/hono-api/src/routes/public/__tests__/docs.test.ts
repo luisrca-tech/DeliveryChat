@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Hono } from "hono";
 import { createDocsRoute, type DocEntry } from "../docs.js";
 
-const DOCS_BASE_URL = "https://docs.deliverychat.online/v1";
+const DOCS_BASE_URL = "https://delivery-chat-docs.vercel.app/v1";
 
 const syntheticCorpus: DocEntry[] = [
   {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { WebSocketManager } from "../lib/ws.client";
+import { buildAdminWsUrl } from "../lib/wsUrl";
 import { getApiUrl } from "@/lib/urls";
 import { getSubdomain } from "@/lib/subdomain";
 import { getBearerToken } from "@/lib/bearerToken";
@@ -74,10 +75,7 @@ export function useWebSocket(activeConversationId: string | null) {
     const token = getBearerToken();
     if (!tenant || !token) return;
 
-    const apiUrl = getApiUrl();
-    const wsProtocol = apiUrl.startsWith("https") ? "wss" : "ws";
-    const wsHost = apiUrl.replace(/^https?:\/\//, "");
-    const wsUrl = `${wsProtocol}://${wsHost}/api/v1/ws?tenant=${tenant}&sessionToken=${encodeURIComponent(token)}`;
+    const wsUrl = buildAdminWsUrl(getApiUrl(), tenant, token);
 
     const manager = new WebSocketManager({
       url: wsUrl,

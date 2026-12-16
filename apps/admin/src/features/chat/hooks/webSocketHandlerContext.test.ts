@@ -39,6 +39,8 @@ describe("WebSocketHandlerContext", () => {
       senderName: "Visitor",
       senderRole: "visitor",
       content: "hello",
+      contentFormat: "plain",
+      contentHtml: null,
       type: "text",
       createdAt: new Date().toISOString(),
     };
@@ -54,6 +56,8 @@ describe("WebSocketHandlerContext", () => {
       conversationId: "conv-1",
       messageId: "msg-1",
       content: "edited",
+      contentFormat: "plain",
+      contentHtml: null,
       editedAt: "2026-01-01T02:00:00Z",
       senderId: "user-1",
     };

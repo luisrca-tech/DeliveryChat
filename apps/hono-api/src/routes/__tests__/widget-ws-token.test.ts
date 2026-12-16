@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { Hono } from "hono";
-import { signWsToken, verifyWsToken } from "../../lib/security/wsToken.js";
+import { Hono, type Context } from "hono";
+import { verifyWsToken } from "../../lib/security/wsToken.js";
 
 const TEST_SECRET = "test-ws-token-secret-that-is-at-least-32-chars";
 const VALID_APP_ID = "550e8400-e29b-41d4-a716-446655440000";
@@ -17,7 +17,7 @@ vi.mock("../../lib/middleware/widgetAuth.js", () => {
   let storedAuth: unknown = null;
   return {
     requireWidgetAuth: () => {
-      return async (c: any, next: () => Promise<void>) => {
+      return async (c: Context, next: () => Promise<void>) => {
         const appId = c.req.header("X-App-Id");
         if (!appId || appId === "invalid") {
           return c.json({ error: "unauthorized" }, 401);
@@ -35,7 +35,7 @@ vi.mock("../../lib/middleware/widgetAuth.js", () => {
         await next();
       };
     },
-    getWidgetAuth: (c: any) => c.get("widgetAuth") ?? null,
+    getWidgetAuth: (c: Context) => c.get("widgetAuth") ?? null,
   };
 });
 
@@ -63,7 +63,7 @@ vi.mock("./../../routes/ws.js", () => ({
 }));
 vi.mock("../../lib/middleware/visitorRateLimit.js", () => ({
   createVisitorRateLimitMiddleware:
-    () => async (_c: any, next: () => Promise<void>) =>
+    () => async (_c: unknown, next: () => Promise<void>) =>
       next(),
   createVisitorWsRateLimiter: () => ({ check: () => ({ allowed: true }) }),
 }));

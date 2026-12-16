@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { user } from "../../db/schema/users.js";
 
-export const ANONYMOUS_EMAIL_DOMAIN = "anonymous.deliverychat.online";
+/** Synthetic visitor email domain on a reserved TLD (RFC 2606): never deliverable. */
+export const ANONYMOUS_EMAIL_DOMAIN = "anonymous.deliverychat.invalid";
 export const DEFAULT_VISITOR_NAME = "Visitor";
 
 export async function resolveOrCreateVisitor(

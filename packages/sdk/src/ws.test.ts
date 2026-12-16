@@ -32,13 +32,9 @@ class MockWS {
 
 vi.stubGlobal("WebSocket", MockWS);
 
-const {
-  connectWS,
-  disconnectWS,
-  getMessageRouter,
-  getMessagePipeline,
-  resetWSModules,
-} = await import("./ws.js");
+const { connectWS, getMessagePipeline, resetWSModules } = await import(
+  "./ws.js"
+);
 
 function latestWS(): MockWS {
   return wsInstances[wsInstances.length - 1]!;

@@ -158,6 +158,7 @@ export function updateMessageContent(
   if (textEl) {
     if (contentHtml) {
       textEl.classList.add("rich-text");
+      // eslint-disable-next-line no-restricted-syntax -- contentHtml is sanitized server-side (sanitize-html) before delivery
       textEl.innerHTML = contentHtml;
     } else {
       textEl.classList.remove("rich-text");
@@ -314,6 +315,7 @@ export function exitEditMode(
   if (textEl) {
     if (contentHtml) {
       textEl.classList.add("rich-text");
+      // eslint-disable-next-line no-restricted-syntax -- contentHtml is sanitized server-side (sanitize-html) before delivery
       textEl.innerHTML = contentHtml;
     } else {
       textEl.classList.remove("rich-text");
@@ -406,6 +408,7 @@ function createBubble(
   textSpan.className = "message-text";
   if (msg.contentHtml) {
     textSpan.classList.add("rich-text");
+    // eslint-disable-next-line no-restricted-syntax -- contentHtml is sanitized server-side (sanitize-html) before delivery
     textSpan.innerHTML = msg.contentHtml;
   } else {
     textSpan.textContent = msg.content;

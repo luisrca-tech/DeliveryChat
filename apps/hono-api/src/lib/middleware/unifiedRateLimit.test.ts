@@ -16,8 +16,8 @@ vi.mock("../../features/rate-limiting/rateLimitAlert.service.js", () => ({
 vi.mock("./unifiedAuth.js", () => ({
   getUnifiedAuth: (c: { get: (key: string) => unknown }) =>
     c.get("unifiedAuth"),
-  requireAuth: () => async (_c: any, next: () => Promise<void>) => next(),
-  requireMember: () => async (_c: any, next: () => Promise<void>) => next(),
+  requireAuth: () => async (_c: unknown, next: () => Promise<void>) => next(),
+  requireMember: () => async (_c: unknown, next: () => Promise<void>) => next(),
 }));
 
 import { createUnifiedRateLimitMiddleware } from "./unifiedRateLimit.js";
@@ -25,7 +25,7 @@ import { createUnifiedRateLimitMiddleware } from "./unifiedRateLimit.js";
 type UnifiedAuthContext =
   | {
       type: "member";
-      session: any;
+      session: unknown;
       user: { id: string; name: string };
       organization: { id: string; plan: string } & Record<string, unknown>;
       membership: {
@@ -49,9 +49,9 @@ type UnifiedAuthContext =
 function createMemberAuth(orgId = "org-1"): UnifiedAuthContext {
   return {
     type: "member",
-    session: {} as any,
+    session: {},
     user: { id: "user-1", name: "Test User" },
-    organization: { id: orgId, plan: "FREE" } as any,
+    organization: { id: orgId, plan: "FREE" },
     membership: {
       id: "m-1",
       role: "operator",
@@ -74,7 +74,7 @@ function createVisitorAuth(
       id: appId,
       organizationId: "org-1",
       allowedOrigins: [],
-    } as any,
+    },
     apiKey: { id: "key-1", environment: "live" },
   };
 }
@@ -82,7 +82,10 @@ function createVisitorAuth(
 function createTestApp(authContext: UnifiedAuthContext) {
   const app = new Hono();
   app.use("*", async (c, next) => {
-    (c as any).set("unifiedAuth", authContext);
+    (c as unknown as { set: (k: string, v: unknown) => void }).set(
+      "unifiedAuth",
+      authContext,
+    );
     await next();
   });
   app.use("*", createUnifiedRateLimitMiddleware());

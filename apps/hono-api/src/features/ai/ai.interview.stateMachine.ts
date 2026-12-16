@@ -731,12 +731,12 @@ async function runLlmTurn(
     tx,
     providerCall: async () => {
       const first = await callInterviewerLlm(provider, baseMessages);
-      let totalIn = first.usage.promptTokens;
-      let totalOut = first.usage.completionTokens;
-      let finalFinish = first.finishReason;
+      const totalIn = first.usage.promptTokens;
+      const totalOut = first.usage.completionTokens;
+      const finalFinish = first.finishReason;
 
       const sanitizedFirst = sanitizeOutput(first.object);
-      let next: TurnDecision = isBootstrap
+      const next: TurnDecision = isBootstrap
         ? decideNext(row, { kind: "bootstrap", llmOutput: sanitizedFirst })
         : decideNext(row, {
             kind: "advance",

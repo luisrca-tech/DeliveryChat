@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { organization } from "../db/schema/organization.js";
+import { isPlatformHost } from "./tenantUrl.js";
 
 function stripPort(host: string): string {
   const raw = host.split(",")[0]?.trim() ?? "";
@@ -15,7 +16,8 @@ function stripPort(host: string): string {
 
 export function getHostSubdomain(host: string | null): string | null {
   if (!host) return null;
-  const hostname = stripPort(host).toLowerCase();
+  // A trailing dot (FQDN form) names the same host; drop it so suffix checks hold.
+  const hostname = stripPort(host).toLowerCase().replace(/\.$/, "");
   if (!hostname) return null;
 
   if (
@@ -30,11 +32,10 @@ export function getHostSubdomain(host: string | null): string | null {
     return hostname.slice(0, -".localhost".length) || null;
   }
 
-  if (hostname.endsWith(".vercel.app")) {
-    const firstLabel = hostname.replace(".vercel.app", "").split(".")[0] || "";
-    const tenant = firstLabel.split("---")[0] || null;
-    return tenant || null;
-  }
+  // A project host on a shared platform (`my-admin.vercel.app`,
+  // `my-api.up.railway.app`) never encodes a tenant: anyone can register such
+  // a host, so it must not be trusted as a tenant source.
+  if (isPlatformHost(hostname)) return null;
 
   const labels = hostname.split(".").filter(Boolean);
   if (labels.length <= 2) return null;

@@ -16,7 +16,7 @@ All endpoints are guarded by three middleware layers applied in order:
 
 1. **`requireApiKeyAuth()`** — Validates `Authorization: Bearer dk_(live|test)_[32chars]` + `X-App-Id` header. Returns 401 on failure. Sets `apiAuth` context with the resolved application and organization.
 
-2. **Visitor resolution middleware** — Requires `X-Visitor-Id` header (client-generated UUID). Returns 400 if missing or invalid. Creates an anonymous user on first contact as `{visitorId}@anonymous.deliverychat.online`. Sets `visitor` context with `visitorId` and `visitorUserId`.
+2. **Visitor resolution middleware** — Requires `X-Visitor-Id` header (client-generated UUID). Returns 400 if missing or invalid. Creates an anonymous user on first contact as `{visitorId}@anonymous.deliverychat.invalid`. Sets `visitor` context with `visitorId` and `visitorUserId`.
 
 3. **`createVisitorRateLimitMiddleware()`** — Per-visitor rate limiting with three sliding windows (per-second, per-minute, per-hour). Rate limit key is `visitor:{appId}:{visitorId}` when both headers are present, or falls back to IP-based keying. Returns 429 with `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers.
 

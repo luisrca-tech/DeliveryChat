@@ -84,7 +84,7 @@ wsRoute.get("/ws", async (c, next) => {
         })();
       },
 
-      async onMessage(event, _ws) {
+      async onMessage(event) {
         const data =
           typeof event.data === "string" ? event.data : event.data.toString();
 

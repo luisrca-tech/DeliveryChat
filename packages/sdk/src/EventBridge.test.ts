@@ -2,8 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { EventEmitter } from "./EventEmitter.js";
 import type { SdkEventMap } from "./SdkEventMap.js";
 import { connectEventBridge, disconnectEventBridge } from "./EventBridge.js";
-import { setState, subscribe, getState } from "./state.js";
-import { getSdkApi } from "./SdkApi.js";
+import { setState, getState } from "./state.js";
 
 let mockHeadless = false;
 vi.mock("./SdkApi.js", () => ({

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import {
   TEST_IDS,
   createMemberAuthContext,
@@ -85,15 +85,15 @@ vi.mock("../../../db/schema/users.js", () => ({
 let mockUnifiedAuthContext: unknown = null;
 
 vi.mock("../../../lib/middleware/unifiedAuth.js", () => ({
-  requireAuth: () => async (c: any, next: () => Promise<void>) => {
+  requireAuth: () => async (c: Context, next: () => Promise<void>) => {
     if (!mockUnifiedAuthContext) {
       return c.json({ error: "unauthorized" }, 401);
     }
     c.set("unifiedAuth", mockUnifiedAuthContext);
     await next();
   },
-  getUnifiedAuth: (c: any) => c.get("unifiedAuth"),
-  requireMember: () => async (c: any, next: () => Promise<void>) => {
+  getUnifiedAuth: (c: Context) => c.get("unifiedAuth"),
+  requireMember: () => async (c: Context, next: () => Promise<void>) => {
     const auth = c.get("unifiedAuth");
     if (auth?.type !== "member") {
       return c.json({ error: "forbidden" }, 403);
@@ -104,7 +104,7 @@ vi.mock("../../../lib/middleware/unifiedAuth.js", () => ({
 
 vi.mock("../../../lib/middleware/unifiedRateLimit.js", () => ({
   createUnifiedRateLimitMiddleware:
-    () => async (_c: any, next: () => Promise<void>) =>
+    () => async (_c: unknown, next: () => Promise<void>) =>
       next(),
 }));
 
@@ -305,7 +305,7 @@ describe("Conversations query endpoints", () => {
       mockGetConversationWithParticipants.mockRejectedValue(
         new ConversationNotFoundError(CONV_ID),
       );
-      mockMapServiceError.mockImplementationOnce((c: any) =>
+      mockMapServiceError.mockImplementationOnce((c: Context) =>
         c.json({ error: "not_found" }, 404),
       );
 

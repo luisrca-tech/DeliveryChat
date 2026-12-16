@@ -77,5 +77,6 @@ AiAddonActivatedEmail.PreviewProps = {
   amount: "120.00",
   currency: "brl",
   organizationName: "Delivery Chat HQ",
-  settingsUrl: "https://acme.deliverychat.online/settings/billing",
+  settingsUrl:
+    "https://delivery-chat-admin.vercel.app/settings/billing?tenant=acme",
 } satisfies AiAddonActivatedEmailProps;

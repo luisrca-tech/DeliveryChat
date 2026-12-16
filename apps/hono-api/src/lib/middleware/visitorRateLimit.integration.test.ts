@@ -25,16 +25,10 @@ describe("visitor rate limit composition behavior", () => {
   it("per-visitor limit fires independently of other middleware", async () => {
     const app = new Hono();
 
-    let tenantLimiterCalled = false;
     app.use(
       "*",
       createVisitorRateLimitMiddleware(createLimiter({ perSecond: 2 })),
     );
-
-    app.use("*", async (_c, next) => {
-      tenantLimiterCalled = true;
-      await next();
-    });
 
     app.get("/test", (c) => c.json({ ok: true }));
 

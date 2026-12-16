@@ -121,10 +121,12 @@ describe("LiveDemo activation", () => {
     expect(moduleState.calls).toBe(0);
     expect(document.querySelector('[data-demo-state="idle"]')).not.toBeNull();
     fireEvent.click(screen.getByText("Hero demo"));
+    // Focus is applied in an effect after the demo commits, so wait for it too.
     await waitFor(() =>
-      expect(screen.getByText("https://demo.test")).toBeTruthy(),
+      expect(document.activeElement).toBe(
+        screen.getByText("https://demo.test"),
+      ),
     );
-    expect(document.activeElement).toBe(screen.getByText("https://demo.test"));
     fireEvent.click(screen.getByText("Hero demo"));
     await act(async () => {});
     expect(moduleState.mounts).toBe(1);

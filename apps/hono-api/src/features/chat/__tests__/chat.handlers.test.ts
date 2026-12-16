@@ -93,7 +93,24 @@ const {
   MessageNotFoundError,
   NotMessageSenderError,
   MessageEditWindowExpiredError,
-} = (await import("../chat.service.js")) as any;
+} = (await import("../chat.service.js")) as unknown as Record<
+  | "sendMessage"
+  | "editMessage"
+  | "deleteMessage"
+  | "isParticipant"
+  | "getMessagesSince"
+  | "validateSendAuthorization",
+  ReturnType<typeof vi.fn>
+> &
+  Record<
+    | "NotAssignedToConversationError"
+    | "ConversationNotFoundError"
+    | "ConversationNotActiveError"
+    | "MessageNotFoundError"
+    | "NotMessageSenderError"
+    | "MessageEditWindowExpiredError",
+    new (...args: (string | number)[]) => Error
+  >;
 
 const mockSendMessage = sendMessage as ReturnType<typeof vi.fn>;
 const mockEditMessage = editMessage as ReturnType<typeof vi.fn>;

@@ -25,7 +25,7 @@ describe("InterviewMarginalia", () => {
   it("supports alert role for error surfaces", () => {
     render(
       <InterviewMarginalia role="alert" tone="accent" dashed>
-        We couldn't send your last answer.
+        We couldn&apos;t send your last answer.
       </InterviewMarginalia>,
     );
     expect(screen.getByRole("alert")).toBeTruthy();

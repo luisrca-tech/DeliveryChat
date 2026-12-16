@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "@repo/ui/components/ui/button";
 import { Label } from "@repo/ui/components/ui/label";
 import { Input } from "@repo/ui/components/ui/input";
@@ -12,6 +12,23 @@ import {
 } from "@repo/ui/components/ui/card";
 import { Eye, EyeOff, AlertCircle, Loader2, Mail, Lock } from "lucide-react";
 import { useLogin } from "../hooks/useLogin";
+import {
+  clearPersistedTenant,
+  getSubdomain,
+  getTenantUrlMode,
+} from "@/lib/subdomain";
+
+const noopSubscribe = () => () => {};
+
+/** Workspace shown on the single admin host, where the URL does not name it. */
+function getQueryModeWorkspace(): string | null {
+  return getTenantUrlMode() === "query" ? getSubdomain() : null;
+}
+
+function switchWorkspace(): void {
+  clearPersistedTenant();
+  window.location.assign("/");
+}
 
 interface LoginFormProps {
   redirectPath?: string;
@@ -21,6 +38,11 @@ export function LoginForm({ redirectPath = "/" }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const { register, onSubmit, formState } = useLogin({ redirectPath });
   const { errors, isSubmitting } = formState;
+  const workspace = useSyncExternalStore(
+    noopSubscribe,
+    getQueryModeWorkspace,
+    () => null,
+  );
 
   return (
     <Card className="border-border/50 shadow-xl w-full backdrop-blur-sm bg-card/95">
@@ -116,10 +138,32 @@ export function LoginForm({ redirectPath = "/" }: LoginFormProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-end pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2">
+            {workspace ? (
+              <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+                <span className="shrink-0">Workspace</span>
+                <span
+                  className="truncate font-medium text-foreground"
+                  title={workspace}
+                >
+                  {workspace}
+                </span>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={switchWorkspace}
+                  aria-label="Switch workspace"
+                  className="shrink-0 text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer transition-colors"
+                >
+                  Switch
+                </button>
+              </div>
+            ) : (
+              <span />
+            )}
             <Link
               to="/forgot-password"
-              className="text-sm text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer transition-colors"
+              className="shrink-0 whitespace-nowrap text-sm text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer transition-colors"
             >
               Forgot password?
             </Link>

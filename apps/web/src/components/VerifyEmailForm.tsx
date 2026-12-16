@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 
 import { AlertCircle, Loader2, Mail } from "lucide-react";
 import { getApiUrl } from "../lib/urls";
-import { getAdminUrl } from "../lib/urls";
+import { getAdminLoginUrl } from "../lib/urls";
 import type { VerifyEmailFormData } from "../types/verifyEmailForm.type";
 import { verifyEmailSchema } from "../schemas/verifyEmail.schema";
 import { NuqsProvider } from "./providers/NuqsProvider";
@@ -100,11 +100,8 @@ function VerifyEmailFormContent({ email: initialEmail }: VerifyEmailFormProps) {
       });
 
       if (result.organizationSlug) {
-        const adminUrl = getAdminUrl(result.organizationSlug);
-        const loginUrl = new URL(`${adminUrl}/login`);
-        loginUrl.searchParams.set("redirect", "/onboarding/plans");
-        loginUrl.searchParams.set(
-          "message",
+        const loginUrl = getAdminLoginUrl(
+          result.organizationSlug,
           "Email verified. Please sign in to continue.",
         );
         setTimeout(() => {
