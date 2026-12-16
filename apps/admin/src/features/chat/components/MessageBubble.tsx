@@ -214,7 +214,7 @@ export function MessageBubble({ message, isSelf, onEdit, onDelete }: Props) {
           <>
             <div
               className={`rich-text-content ${isSelf ? "rich-text-content--self" : "rich-text-content--other"}`}
-              // eslint-disable-next-line no-restricted-syntax -- contentHtml is sanitized server-side (sanitize-html); see docs/xss-hardening.md
+              // eslint-disable-next-line no-restricted-syntax -- server contentHtml is sanitized (sanitize-html); the client fallback escapes text and allowlists link schemes; see docs/xss-hardening.md
               dangerouslySetInnerHTML={{ __html: html }}
             />
             {message.editedAt && (

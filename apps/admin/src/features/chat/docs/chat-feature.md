@@ -37,8 +37,6 @@ Split-pane chat interface for real-time conversations between operators, admins,
 - `ConversationListPanel` — Left panel with filters and list
 - `ChatPanel` — Center panel with header, messages, input + right participant panel
 - `ParticipantPanel` — Collapsible right panel for participant management
-- `CreateConversationDialog` — Create internal conversations
-- `AddParticipantDialog` — Add participants (admin escalation)
 
 ## Conversation Flows
 

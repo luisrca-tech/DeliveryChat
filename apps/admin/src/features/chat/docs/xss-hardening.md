@@ -5,7 +5,7 @@
 
 ## Rule
 
-`dangerouslySetInnerHTML` is forbidden across `apps/admin/src/`. React's default JSX escaping is the only supported render path for message content. ESLint (`no-restricted-syntax`) flags any reintroduction; the same rule also bans `innerHTML`, `outerHTML`, and `insertAdjacentHTML` so escape hatches below React are covered too.
+`dangerouslySetInnerHTML` is forbidden across `apps/admin/src/` except for the single audited rich-text sink listed under Audit below. React's default JSX escaping is the default render path for message content. ESLint (`no-restricted-syntax`) flags any reintroduction; the same rule also bans `innerHTML`, `outerHTML`, and `insertAdjacentHTML` so escape hatches below React are covered too.
 
 ## Why
 

@@ -413,4 +413,41 @@ describe("serializeLexicalJsonToHtml", () => {
       '<p><a href="https://auto.com">auto link</a></p>',
     );
   });
+
+  it("drops hrefs with schemes the server sanitizer would reject", () => {
+    const linkTo = (url: string) =>
+      JSON.stringify({
+        root: {
+          type: "root",
+          children: [
+            {
+              type: "paragraph",
+              children: [
+                {
+                  type: "link",
+                  url,
+                  children: [{ type: "text", text: "x", format: 0 }],
+                },
+              ],
+            },
+          ],
+        },
+      });
+
+    expect(serializeLexicalJsonToHtml(linkTo("javascript:alert(1)"))).toBe(
+      "<p><a>x</a></p>",
+    );
+    expect(serializeLexicalJsonToHtml(linkTo(" JaVaScRiPt:alert(1)"))).toBe(
+      "<p><a>x</a></p>",
+    );
+    expect(serializeLexicalJsonToHtml(linkTo("data:text/html,hi"))).toBe(
+      "<p><a>x</a></p>",
+    );
+    expect(serializeLexicalJsonToHtml(linkTo("mailto:a@b.co"))).toBe(
+      '<p><a href="mailto:a@b.co">x</a></p>',
+    );
+    expect(serializeLexicalJsonToHtml(linkTo("/relative/path"))).toBe(
+      '<p><a href="/relative/path">x</a></p>',
+    );
+  });
 });
