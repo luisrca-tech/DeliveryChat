@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import {
   TEST_IDS,
   createMemberAuthContext,
@@ -43,14 +43,14 @@ vi.mock("../../../db/index.js", () => ({
 let mockUnifiedAuthContext: unknown = null;
 
 vi.mock("../../../lib/middleware/unifiedAuth.js", () => ({
-  requireAuth: () => async (c: any, next: () => Promise<void>) => {
+  requireAuth: () => async (c: Context, next: () => Promise<void>) => {
     if (!mockUnifiedAuthContext) {
       return c.json({ error: "unauthorized" }, 401);
     }
     c.set("unifiedAuth", mockUnifiedAuthContext);
     await next();
   },
-  getUnifiedAuth: (c: any) => c.get("unifiedAuth"),
+  getUnifiedAuth: (c: Context) => c.get("unifiedAuth"),
 }));
 
 const { escalationRoute } = await import("../escalation.js");

@@ -8,8 +8,10 @@ const dest = resolve(__dirname, "../dist/widget.iife.js");
 
 if (existsSync(src)) {
   copyFileSync(src, dest);
-  console.log("[copy-widget] Copied widget.iife.js to dist/");
+  globalThis.console.log("[copy-widget] Copied widget.iife.js to dist/");
 } else {
-  console.warn("[copy-widget] widget.iife.js not found at", src);
-  console.warn("[copy-widget] Run: cd apps/widget && bun run build:embed");
+  globalThis.console.warn("[copy-widget] widget.iife.js not found at", src);
+  globalThis.console.warn(
+    "[copy-widget] Run: cd apps/widget && bun run build:embed",
+  );
 }

@@ -46,8 +46,8 @@ export default function OrganizationInvitationEmail(
       </Section>
 
       <Text style={{ margin: "0 0 6px 0", fontSize: "13px", color: "#6b7280" }}>
-        If you don't want to join, you can simply ignore this email or click the
-        link below to decline.
+        If you don&apos;t want to join, you can simply ignore this email or
+        click the link below to decline.
       </Text>
     </EmailLayout>
   );

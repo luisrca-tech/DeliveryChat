@@ -51,8 +51,8 @@ function buildServerTimingHeader(
 }
 
 function logQueryBreakdown(
-  method: string,
-  path: string,
+  _method: string,
+  _path: string,
   level: "debug" | "warn",
 ): void {
   const entries = getQueryEntries();

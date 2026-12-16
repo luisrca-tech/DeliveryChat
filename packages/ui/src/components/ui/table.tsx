@@ -83,7 +83,7 @@ TableHead.displayName = "TableHead";
 
 const TableCell = React.forwardRef<
   HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
+  React.ComponentPropsWithoutRef<"td">
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}

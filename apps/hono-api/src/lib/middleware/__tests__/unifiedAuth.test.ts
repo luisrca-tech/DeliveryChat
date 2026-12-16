@@ -88,7 +88,14 @@ const { requireAuth, getUnifiedAuth, requireMember } = await import(
 const mockGetSession = auth.api.getSession as unknown as ReturnType<
   typeof vi.fn
 >;
-const { selectMock, limitMock } = (db as any)._mocks;
+const { limitMock } = (
+  db as unknown as {
+    _mocks: {
+      selectMock: ReturnType<typeof vi.fn>;
+      limitMock: ReturnType<typeof vi.fn>;
+    };
+  }
+)._mocks;
 const mockVerify = verifyApiKey as unknown as ReturnType<typeof vi.fn>;
 const mockTouch = touchLastUsed as unknown as ReturnType<typeof vi.fn>;
 const mockResolveVisitor = resolveOrCreateVisitor as unknown as ReturnType<

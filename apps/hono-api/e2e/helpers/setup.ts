@@ -39,15 +39,30 @@ export function connectWebSocket(
   });
 }
 
+/** WebSocket frame as seen by e2e assertions; payload fields vary per event. */
+export interface ParsedMessage {
+  type: string;
+  payload: {
+    code: string;
+    message: string;
+    content: string;
+    clientMessageId: string;
+    serverMessageId: string;
+    createdAt: string;
+    senderId: string;
+    conversationId: string;
+    messages: { content: string }[];
+  };
+}
+
 export function waitForMessage(
   messages: string[],
-  predicate: (parsed: any) => boolean,
+  predicate: (parsed: ParsedMessage) => boolean,
   // Every send round-trips through a remote Postgres before it is broadcast, so
   // under full-suite load 5s was tight enough to flake.
   timeoutMs = 15000,
-): Promise<any> {
+): Promise<ParsedMessage> {
   return new Promise((resolve, reject) => {
-    const startLen = messages.length;
     const deadline = Date.now() + timeoutMs;
 
     const check = () => {

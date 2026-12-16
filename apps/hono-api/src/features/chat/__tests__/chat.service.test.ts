@@ -153,18 +153,20 @@ describe("chat.service", () => {
         closedAt: null,
       };
 
-      mockTransaction.mockImplementation(async (fn: Function) => {
-        const insertConvChain = chainMock([conversationRow]);
-        const insertPartChain = chainMock([{}]);
-        let callCount = 0;
-        const tx = {
-          insert: vi.fn(() => {
-            callCount++;
-            return callCount === 1 ? insertConvChain : insertPartChain;
-          }),
-        };
-        return fn(tx);
-      });
+      mockTransaction.mockImplementation(
+        async (fn: (tx: unknown) => unknown) => {
+          const insertConvChain = chainMock([conversationRow]);
+          const insertPartChain = chainMock([{}]);
+          let callCount = 0;
+          const tx = {
+            insert: vi.fn(() => {
+              callCount++;
+              return callCount === 1 ? insertConvChain : insertPartChain;
+            }),
+          };
+          return fn(tx);
+        },
+      );
 
       const result = await createConversation({
         organizationId: "org-1",
@@ -191,18 +193,20 @@ describe("chat.service", () => {
         closedAt: null,
       };
 
-      mockTransaction.mockImplementation(async (fn: Function) => {
-        const insertConvChain = chainMock([conversationRow]);
-        const insertPartChain = chainMock([{}]);
-        let callCount = 0;
-        const tx = {
-          insert: vi.fn(() => {
-            callCount++;
-            return callCount === 1 ? insertConvChain : insertPartChain;
-          }),
-        };
-        return fn(tx);
-      });
+      mockTransaction.mockImplementation(
+        async (fn: (tx: unknown) => unknown) => {
+          const insertConvChain = chainMock([conversationRow]);
+          const insertPartChain = chainMock([{}]);
+          let callCount = 0;
+          const tx = {
+            insert: vi.fn(() => {
+              callCount++;
+              return callCount === 1 ? insertConvChain : insertPartChain;
+            }),
+          };
+          return fn(tx);
+        },
+      );
 
       const result = await createConversation({
         organizationId: "org-1",
@@ -235,15 +239,17 @@ describe("chat.service", () => {
     };
 
     function mockSendTransaction(txInsertResult: unknown) {
-      mockTransaction.mockImplementation(async (fn: Function) => {
-        const insertChain = chainMock(txInsertResult);
-        const updateChain = chainMock([{}]);
-        const tx = {
-          insert: vi.fn(() => insertChain),
-          update: vi.fn(() => updateChain),
-        };
-        return fn(tx);
-      });
+      mockTransaction.mockImplementation(
+        async (fn: (tx: unknown) => unknown) => {
+          const insertChain = chainMock(txInsertResult);
+          const updateChain = chainMock([{}]);
+          const tx = {
+            insert: vi.fn(() => insertChain),
+            update: vi.fn(() => updateChain),
+          };
+          return fn(tx);
+        },
+      );
     }
 
     it("inserts a message, bumps updatedAt, and returns the enriched row", async () => {
@@ -1031,10 +1037,6 @@ describe("chat.service", () => {
     });
 
     it("throws MessageNotFoundError for already-deleted message", async () => {
-      const deletedMessage = {
-        ...existingMessage,
-        deletedAt: "2026-01-01T00:00:00.000Z",
-      };
       // The WHERE clause filters deletedAt IS NULL, so no rows returned
       const selectChain = chainMock([]);
       mockSelect.mockReturnValueOnce(selectChain);
@@ -1651,18 +1653,20 @@ describe("chat.service", () => {
 
   describe("createConversation broadcast", () => {
     function mockCreateTransaction(conversationRow: unknown) {
-      mockTransaction.mockImplementation(async (fn: Function) => {
-        const insertConvChain = chainMock([conversationRow]);
-        const insertPartChain = chainMock([{}]);
-        let callCount = 0;
-        const tx = {
-          insert: vi.fn(() => {
-            callCount++;
-            return callCount === 1 ? insertConvChain : insertPartChain;
-          }),
-        };
-        return fn(tx);
-      });
+      mockTransaction.mockImplementation(
+        async (fn: (tx: unknown) => unknown) => {
+          const insertConvChain = chainMock([conversationRow]);
+          const insertPartChain = chainMock([{}]);
+          let callCount = 0;
+          const tx = {
+            insert: vi.fn(() => {
+              callCount++;
+              return callCount === 1 ? insertConvChain : insertPartChain;
+            }),
+          };
+          return fn(tx);
+        },
+      );
     }
 
     it("calls broadcastOrganizationEvent with conversation:new event after DB write", async () => {
@@ -1739,13 +1743,15 @@ describe("chat.service", () => {
     };
 
     function mockSendBroadcastTransaction() {
-      mockTransaction.mockImplementation(async (fn: Function) => {
-        const tx = {
-          insert: vi.fn(() => chainMock([messageRow])),
-          update: vi.fn(() => chainMock([{}])),
-        };
-        return fn(tx);
-      });
+      mockTransaction.mockImplementation(
+        async (fn: (tx: unknown) => unknown) => {
+          const tx = {
+            insert: vi.fn(() => chainMock([messageRow])),
+            update: vi.fn(() => chainMock([{}])),
+          };
+          return fn(tx);
+        },
+      );
     }
 
     it("calls broadcastOrganizationEvent with message:new when broadcastContext is provided", async () => {

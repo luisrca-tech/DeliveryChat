@@ -15,6 +15,16 @@ import {
 import { cn } from "../../lib/utils";
 import { Button, buttonVariants } from "./button";
 
+type DayPickerComponents = NonNullable<
+  React.ComponentProps<typeof DayPicker>["components"]
+>;
+type DayPickerRootProps = React.ComponentProps<
+  NonNullable<DayPickerComponents["Root"]>
+>;
+type DayPickerChevronProps = React.ComponentProps<
+  NonNullable<DayPickerComponents["Chevron"]>
+>;
+
 export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 };
@@ -170,7 +180,11 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        Root: ({ className: rootClassName, rootRef, ...rootProps }) => (
+        Root: ({
+          className: rootClassName,
+          rootRef,
+          ...rootProps
+        }: DayPickerRootProps) => (
           <div
             data-slot="calendar"
             ref={rootRef}
@@ -182,7 +196,7 @@ function Calendar({
           className: chevronClassName,
           orientation,
           ...chevronProps
-        }) => {
+        }: DayPickerChevronProps) => {
           if (orientation === "left") {
             return (
               <ChevronLeftIcon

@@ -493,7 +493,7 @@ describe("InMemoryRoomManager", () => {
 
     it("uses default cap of 5 when no config provided", () => {
       const defaultManager = new InMemoryRoomManager();
-      const conns = Array.from({ length: 6 }, (_, i) =>
+      const conns = Array.from({ length: 6 }, () =>
         createMockConnection({ userId: "user-1" }),
       );
 

@@ -625,7 +625,8 @@ export interface ConversationData {
 export async function validateSendAuthorization(
   conversationId: string,
   senderId: string,
-  senderRole: ParticipantRole,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for call-site compatibility
+  _senderRole: ParticipantRole,
 ): Promise<ConversationData> {
   const [conversation] = await db
     .select({

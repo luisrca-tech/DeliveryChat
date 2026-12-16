@@ -146,7 +146,12 @@ export function createDocsRoute(corpus: DocEntry[] = defaultCorpus) {
       scored.sort((a, b) => b.score - a.score);
       const results = scored
         .slice(0, MAX_SEARCH_RESULTS)
-        .map(({ score: _score, ...rest }) => rest);
+        .map(({ slug, title, url, snippet }) => ({
+          slug,
+          title,
+          url,
+          snippet,
+        }));
 
       return c.json({ results });
     })

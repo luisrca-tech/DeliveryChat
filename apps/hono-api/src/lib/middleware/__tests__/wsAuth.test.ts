@@ -83,7 +83,7 @@ function createMockContext(opts: {
         headers: new Headers(opts.headers ?? {}),
       },
     },
-  } as any;
+  } as unknown as Parameters<typeof authenticateWebSocket>[0];
 }
 
 describe("authenticateWebSocket", () => {

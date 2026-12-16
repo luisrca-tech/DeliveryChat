@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import WebSocket from "ws";
 import { randomUUID } from "node:crypto";
 import {
   provisionTestData,
@@ -532,7 +531,9 @@ test.describe("Flow 4: Reconnection and Message Sync", () => {
     expect(sync.payload.conversationId).toBe(conversationId);
     expect(sync.payload.messages.length).toBeGreaterThanOrEqual(2);
 
-    const contents = sync.payload.messages.map((m: any) => m.content);
+    const contents = sync.payload.messages.map(
+      (m: { content: string }) => m.content,
+    );
     expect(contents).toContain("Missed message 1: checking your order");
     expect(contents).toContain("Missed message 2: found the issue");
 
