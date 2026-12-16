@@ -9,11 +9,6 @@ import { defineConfig, type PluginOption } from "vite";
 import viteTsConfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
 
-// nitro resolves its own install of the same vite version (a separate bun
-// peer-dependency copy), so its Plugin type is nominally distinct from ours
-// even though the objects are identical at runtime.
-const nitroPlugins = nitro() as PluginOption;
-
 const adminDir = dirname(fileURLToPath(import.meta.url));
 
 function faviconHrefWithMtime(): string {
@@ -29,6 +24,9 @@ const config = defineConfig({
   define: {
     "import.meta.env.VITE_FAVICON_HREF": JSON.stringify(faviconHrefWithMtime()),
   },
+  // Plugins may resolve another install of vite (bun's layout differs between
+  // versions and the root hoists vite 8), so their Plugin type is nominally
+  // distinct from this app's vite. They are runtime-compatible.
   plugins: [
     devtools({
       eventBusConfig: {
@@ -41,8 +39,8 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart(),
     viteReact(),
-    nitroPlugins,
-  ],
+    nitro(),
+  ] as PluginOption[],
   resolve: {
     dedupe: [
       "react",
