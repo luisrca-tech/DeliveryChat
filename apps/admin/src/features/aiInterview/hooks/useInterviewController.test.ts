@@ -16,7 +16,7 @@ vi.mock("../lib/aiInterview.client", async (importOriginal) => {
 });
 
 vi.mock("sonner", () => ({
-  toast: { error: vi.fn() },
+  toast: { error: vi.fn(), message: vi.fn() },
 }));
 
 import {
