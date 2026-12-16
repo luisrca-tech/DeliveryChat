@@ -222,6 +222,8 @@ describe("getDocumentationUrl", () => {
     vi.stubEnv("DEV", false);
     setProdHostname("delivery-chat-web.vercel.app");
 
-    expect(getDocumentationUrl()).toBe("https://delivery-chat-docs.vercel.app/");
+    expect(getDocumentationUrl()).toBe(
+      "https://delivery-chat-docs.vercel.app/",
+    );
   });
 });

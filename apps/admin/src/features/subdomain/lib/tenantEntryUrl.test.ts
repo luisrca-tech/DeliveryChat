@@ -5,7 +5,9 @@ describe("buildTenantEntryUrl", () => {
   it("adds ?tenant on the single host and keeps path and other params", () => {
     expect(
       buildTenantEntryUrl(
-        new URL("https://delivery-chat-admin.vercel.app/login?redirect=%2Fsettings"),
+        new URL(
+          "https://delivery-chat-admin.vercel.app/login?redirect=%2Fsettings",
+        ),
         "acme",
         "query",
       ),

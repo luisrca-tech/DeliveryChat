@@ -1,7 +1,7 @@
 /**
  * Tenant-aware admin URL building shared by the API, the admin app and the
- * landing page. See packages/docs or apps/hono-api docs ("single-host tenant
- * mode") for the rules.
+ * landing page. See
+ * apps/admin/src/features/subdomain/docs/single-host-tenant-mode.md.
  *
  * - `subdomain` mode: the tenant lives in the host (`acme.example.com`).
  * - `query` mode: a single admin host serves every tenant and the tenant is

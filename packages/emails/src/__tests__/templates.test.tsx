@@ -100,7 +100,8 @@ describe("email templates", () => {
       React.createElement(AiAddonActivatedEmail, {
         amount: "120.00",
         currency: "brl",
-        settingsUrl: "https://delivery-chat-admin.vercel.app/settings/billing?tenant=acme",
+        settingsUrl:
+          "https://delivery-chat-admin.vercel.app/settings/billing?tenant=acme",
       }),
     );
     const aiAddonText = toPlainText(aiAddon);

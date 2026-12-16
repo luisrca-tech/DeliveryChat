@@ -23,9 +23,9 @@ describe("resolveTenantUrlMode", () => {
   });
 
   it("uses query mode for a single vercel.app host", () => {
-    expect(
-      resolveTenantUrlMode("https://delivery-chat-admin.vercel.app"),
-    ).toBe("query");
+    expect(resolveTenantUrlMode("https://delivery-chat-admin.vercel.app")).toBe(
+      "query",
+    );
   });
 
   it("uses subdomain mode for a plain custom domain", () => {
@@ -35,7 +35,10 @@ describe("resolveTenantUrlMode", () => {
   it("honors an explicit mode for non-template URLs", () => {
     expect(resolveTenantUrlMode("https://example.com", "query")).toBe("query");
     expect(
-      resolveTenantUrlMode("https://delivery-chat-admin.vercel.app", "subdomain"),
+      resolveTenantUrlMode(
+        "https://delivery-chat-admin.vercel.app",
+        "subdomain",
+      ),
     ).toBe("subdomain");
   });
 
@@ -54,7 +57,9 @@ describe("buildTenantAdminUrl", () => {
         tenant: "Acme",
         path: "/settings/billing",
       }),
-    ).toBe("https://delivery-chat-admin.vercel.app/settings/billing?tenant=acme");
+    ).toBe(
+      "https://delivery-chat-admin.vercel.app/settings/billing?tenant=acme",
+    );
   });
 
   it("appends the tenant after an existing query string without re-encoding it", () => {

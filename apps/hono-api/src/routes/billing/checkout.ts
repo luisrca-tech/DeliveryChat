@@ -64,7 +64,6 @@ export const checkoutRoute = new Hono().post(
           ? env.STRIPE_BASIC_PRICE_KEY
           : env.STRIPE_PREMIUM_PRICE_KEY;
 
-
       const isAlreadyTrialing = organization.planStatus === "trialing";
 
       const baseParams: Stripe.Checkout.SessionCreateParams = {

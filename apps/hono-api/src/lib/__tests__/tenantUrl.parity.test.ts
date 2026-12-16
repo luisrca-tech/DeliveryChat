@@ -11,7 +11,12 @@ const adminUrls = [
   "https://admin.example.com/base/",
 ];
 const modes = [undefined, "query", "subdomain", "bogus"];
-const paths = [undefined, "/", "login", "/billing/success?session_id={CHECKOUT_SESSION_ID}"];
+const paths = [
+  undefined,
+  "/",
+  "login",
+  "/billing/success?session_id={CHECKOUT_SESSION_ID}",
+];
 const hosts = [
   "delivery-chat-admin.vercel.app",
   "delivery-chat-api.up.railway.app",
@@ -22,7 +27,9 @@ const slugs = ["acme", " Acme ", "-bad", "a.b", "", null];
 describe("tenantUrl parity with @repo/types", () => {
   it("keeps constants in sync", () => {
     expect(local.TENANT_QUERY_PARAM).toBe(shared.TENANT_QUERY_PARAM);
-    expect(local.TENANT_SLUG_REGEX.source).toBe(shared.TENANT_SLUG_REGEX.source);
+    expect(local.TENANT_SLUG_REGEX.source).toBe(
+      shared.TENANT_SLUG_REGEX.source,
+    );
     expect([...local.PLATFORM_HOST_SUFFIXES]).toEqual([
       ...shared.PLATFORM_HOST_SUFFIXES,
     ]);

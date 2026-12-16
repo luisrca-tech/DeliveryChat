@@ -31,7 +31,10 @@ describe("buildAdminUrlFor", () => {
   it("builds single-host query URLs for the vercel admin", () => {
     expect(
       buildAdminUrlFor(
-        { NODE_ENV: "production", ADMIN_URL: "https://delivery-chat-admin.vercel.app" },
+        {
+          NODE_ENV: "production",
+          ADMIN_URL: "https://delivery-chat-admin.vercel.app",
+        },
         "acme",
         "/accept-invitation?invitationId=inv_1",
       ),
@@ -52,7 +55,11 @@ describe("buildAdminUrlFor", () => {
 
   it("builds localhost URLs in development", () => {
     expect(
-      buildAdminUrlFor({ NODE_ENV: "development" }, "acme", "/reset-password?token=t"),
+      buildAdminUrlFor(
+        { NODE_ENV: "development" },
+        "acme",
+        "/reset-password?token=t",
+      ),
     ).toBe("http://acme.localhost:3000/reset-password?token=t");
   });
 

@@ -1,7 +1,8 @@
 import { buildTenantAdminUrl } from "./tenantUrl.js";
 
 /**
- * Admin app URL configuration (see docs/single-host-tenant-mode.md).
+ * Admin app URL configuration (see
+ * apps/admin/src/features/subdomain/docs/single-host-tenant-mode.md).
  *
  * - `ADMIN_URL` with a `[tenant]` template → subdomain URLs
  *   (`https://[tenant].example.com` → `https://acme.example.com/...`).
