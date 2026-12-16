@@ -31,14 +31,10 @@ export function getHostSubdomain(host: string | null): string | null {
     return hostname.slice(0, -".localhost".length) || null;
   }
 
-  if (isPlatformHost(hostname)) {
-    // A project host on a shared platform (`my-admin.vercel.app`,
-    // `my-api.up.railway.app`) never encodes a tenant. Only the legacy
-    // `[tenant]---[deployment].vercel.app` format does.
-    const firstLabel = hostname.split(".")[0] ?? "";
-    if (!firstLabel.includes("---")) return null;
-    return firstLabel.split("---")[0] || null;
-  }
+  // A project host on a shared platform (`my-admin.vercel.app`,
+  // `my-api.up.railway.app`) never encodes a tenant: anyone can register such
+  // a host, so it must not be trusted as a tenant source.
+  if (isPlatformHost(hostname)) return null;
 
   const labels = hostname.split(".").filter(Boolean);
   if (labels.length <= 2) return null;

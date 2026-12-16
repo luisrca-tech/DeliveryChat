@@ -41,7 +41,7 @@ function assertAdminHostNotReserved(host: string): void {
  *   → `https://delivery-chat-admin.vercel.app/login?tenant=acme`
  * - `https://example.com` → `https://acme.example.com/login`
  */
-export function getAdminUrl(tenant: string, path = "/"): string {
+export function getAdminUrl(tenant: string, path: string): string {
   const safeTenant = tenant.toLowerCase().trim();
   const adminUrl = import.meta.env.PUBLIC_ADMIN_URL as string | undefined;
 
@@ -75,6 +75,14 @@ export function getAdminUrl(tenant: string, path = "/"): string {
     path,
     mode: import.meta.env.PUBLIC_ADMIN_TENANT_MODE as string | undefined,
   });
+}
+
+/** Admin login URL used after signup / email verification. */
+export function getAdminLoginUrl(tenant: string, message: string): string {
+  const loginUrl = new URL(getAdminUrl(tenant, "/login"));
+  loginUrl.searchParams.set("redirect", "/onboarding/plans");
+  loginUrl.searchParams.set("message", message);
+  return loginUrl.toString();
 }
 
 export function getApiUrl(): string {

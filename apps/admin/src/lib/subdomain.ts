@@ -13,8 +13,10 @@ import {
  * - `subdomain` mode: the tenant is the host subdomain (`acme.localhost`,
  *   `acme.example.com`).
  * - `query` mode (single admin host, e.g. `delivery-chat-admin.vercel.app`):
- *   the tenant comes from `?tenant=<slug>` and is persisted in localStorage so
- *   it survives in-app navigation and reloads.
+ *   the tenant comes from `?tenant=<slug>` and is persisted per tab in
+ *   sessionStorage (same scope as the bearer token), so another tab switching
+ *   workspace cannot change it. localStorage only remembers the last tenant
+ *   to seed new tabs.
  */
 export const TENANT_STORAGE_KEY = "delivery_chat_tenant";
 
@@ -29,13 +31,9 @@ export function getHostSubdomain(hostname: string): string | null {
     return h.slice(0, -".localhost".length) || null;
   }
 
-  if (isPlatformHost(h)) {
-    // Only the legacy `[tenant]---[deployment].vercel.app` host encodes a
-    // tenant; a plain project host (`delivery-chat-admin.vercel.app`) never does.
-    const firstLabel = h.split(".")[0] ?? "";
-    if (!firstLabel.includes("---")) return null;
-    return firstLabel.split("---")[0] || null;
-  }
+  // A project host on a shared platform (`delivery-chat-admin.vercel.app`)
+  // never encodes a tenant.
+  if (isPlatformHost(h)) return null;
 
   const labels = h.split(".").filter(Boolean);
   if (labels.length <= 2) return null;
@@ -64,33 +62,50 @@ function safeGet(storage: TenantStorage | null, key: string): string | null {
   }
 }
 
+function safeSet(storage: TenantStorage | null, key: string, value: string) {
+  try {
+    storage?.setItem(key, value);
+  } catch {
+    // ignore storage errors: the tenant still applies to this page load
+  }
+}
+
 export function resolveTenant(input: {
   hostname: string;
   search: string;
   mode: TenantUrlMode;
+  /** Per-tab storage (sessionStorage). */
   storage: TenantStorage | null;
+  /** Cross-tab storage (localStorage), used only to seed a new tab. */
+  sharedStorage?: TenantStorage | null;
 }): string | null {
-  const fromHost = getHostSubdomain(input.hostname);
-  if (fromHost || input.mode !== "query") return fromHost;
+  if (input.mode !== "query") return getHostSubdomain(input.hostname);
 
+  const shared = input.sharedStorage ?? null;
   const fromQuery = normalizeTenantSlug(
     new URLSearchParams(input.search).get(TENANT_QUERY_PARAM),
   );
   if (fromQuery) {
-    try {
-      input.storage?.setItem(TENANT_STORAGE_KEY, fromQuery);
-    } catch {
-      // ignore storage errors: the tenant still applies to this page load
-    }
+    safeSet(input.storage, TENANT_STORAGE_KEY, fromQuery);
+    safeSet(shared, TENANT_STORAGE_KEY, fromQuery);
     return fromQuery;
   }
 
-  return normalizeTenantSlug(safeGet(input.storage, TENANT_STORAGE_KEY));
+  const fromTab = normalizeTenantSlug(
+    safeGet(input.storage, TENANT_STORAGE_KEY),
+  );
+  if (fromTab) return fromTab;
+
+  const fromShared = normalizeTenantSlug(safeGet(shared, TENANT_STORAGE_KEY));
+  if (fromShared) safeSet(input.storage, TENANT_STORAGE_KEY, fromShared);
+  return fromShared;
 }
 
-function getBrowserStorage(): TenantStorage | null {
+function getBrowserStorage(
+  kind: "sessionStorage" | "localStorage",
+): TenantStorage | null {
   try {
-    return window.localStorage;
+    return window[kind];
   } catch {
     return null;
   }
@@ -109,7 +124,8 @@ export function getSubdomain(hostname?: string): string | null {
     hostname: window.location.hostname,
     search: window.location.search,
     mode: getTenantUrlMode(),
-    storage: getBrowserStorage(),
+    storage: getBrowserStorage("sessionStorage"),
+    sharedStorage: getBrowserStorage("localStorage"),
   });
 }
 
@@ -117,18 +133,17 @@ export function persistTenant(tenant: string): void {
   if (typeof window === "undefined") return;
   const slug = normalizeTenantSlug(tenant);
   if (!slug) return;
-  try {
-    window.localStorage.setItem(TENANT_STORAGE_KEY, slug);
-  } catch {
-    // ignore storage errors
-  }
+  safeSet(getBrowserStorage("sessionStorage"), TENANT_STORAGE_KEY, slug);
+  safeSet(getBrowserStorage("localStorage"), TENANT_STORAGE_KEY, slug);
 }
 
 export function clearPersistedTenant(): void {
   if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(TENANT_STORAGE_KEY);
-  } catch {
-    // ignore storage errors
+  for (const kind of ["sessionStorage", "localStorage"] as const) {
+    try {
+      getBrowserStorage(kind)?.removeItem(TENANT_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
   }
 }

@@ -15,7 +15,10 @@ The rule is shared by the API, the admin and the landing page
    means **subdomain mode** (`https://[tenant].example.com`).
 2. Otherwise an explicit mode wins: `ADMIN_TENANT_MODE` (API),
    `VITE_TENANT_MODE` (admin), `PUBLIC_ADMIN_TENANT_MODE` (web), each
-   `query` or `subdomain`.
+   `query` or `subdomain`. Forcing `query` on a custom domain requires an
+   admin host that does not itself look like a tenant subdomain (an apex such
+   as `example.com`): the API still derives a tenant from a host like
+   `admin.example.com` and rejects a different `X-Tenant-Slug`.
 3. Otherwise a host under `*.vercel.app` / `*.railway.app` means **query mode**
    and any other host keeps the subdomain behavior. Local development
    (`*.localhost`) always uses subdomains.
@@ -23,8 +26,10 @@ The rule is shared by the API, the admin and the landing page
 ## Admin behavior in query mode
 
 - On load, `getSubdomain()` reads `?tenant=<slug>`, validates it and stores it
-  in `localStorage` (`delivery_chat_tenant`); later page loads fall back to the
-  stored value. A subdomain in the host still wins.
+  per tab in `sessionStorage` (`delivery_chat_tenant`), the same scope as the
+  bearer token, so switching workspace in one tab never changes another tab.
+  The last tenant is also written to `localStorage` only to seed new tabs.
+  The host is ignored in query mode.
 - Every RPC and Better Auth call keeps sending `X-Tenant-Slug` (resolved per
   request) plus `Authorization: Bearer <token>`.
 - The WebSocket connects with `?tenant=<slug>&sessionToken=<token>`, which
@@ -36,8 +41,8 @@ The rule is shared by the API, the admin and the landing page
 ## API behavior
 
 - Tenant resolution order is unchanged: `X-Tenant-Slug` first, then the UI host.
-  Project hosts on `*.vercel.app` / `*.railway.app` never resolve to a tenant;
-  only the legacy `[tenant]---[deployment].vercel.app` format does.
+  Hosts on `*.vercel.app` / `*.railway.app` never resolve to a tenant (anyone
+  can register such a host, so it is not a trusted tenant source).
 - Every admin link (password reset, invitations, Stripe checkout/portal return
   URLs, billing emails) is built from `ADMIN_URL` by `buildAdminUrl()`.
   Checkout and portal use the tenant of the current request.
@@ -63,15 +68,18 @@ The rule is shared by the API, the admin and the landing page
 | Web   | `PUBLIC_ADMIN_TENANT_MODE` | unset                                                                                                                       |
 
 In development and test the API defaults `ADMIN_URL` to
-`http://[tenant].localhost:3000`.
+`http://[tenant].localhost:3000`. `ADMIN_URL` is validated at startup (http(s)
+URL, optionally with a `[tenant]` template). Tenant slugs are limited to 63
+characters (one DNS label).
 
 ## Decisions
 
-- The tenant is persisted in `localStorage` (not `sessionStorage`) so a new tab
-  opened from an email link without `?tenant` still knows the workspace.
+- The tenant lives in `sessionStorage` like the bearer token; `localStorage`
+  only seeds a new tab so it opens on the last workspace used.
 - Query-mode fallback is limited to query mode: on custom domains a missing
   subdomain still shows the workspace form, as before.
 - Admin URLs are no longer derived from the request `Origin`/`Referer`: a
   configured `ADMIN_URL` cannot be steered by request headers.
 - Rejected: Vercel wildcard domains (unavailable on `vercel.app`) and the
-  `tenant---project.vercel.app` alias (returns 404 without a custom domain).
+  `tenant---project.vercel.app` alias (returns 404 without a custom domain);
+  its parsing was removed.

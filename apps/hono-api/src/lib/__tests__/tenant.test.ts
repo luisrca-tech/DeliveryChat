@@ -14,10 +14,11 @@ describe("getHostSubdomain", () => {
     expect(getHostSubdomain("delivery-chat-api.railway.app:443")).toBeNull();
   });
 
-  it("keeps parsing the legacy tenant---deployment vercel format", () => {
-    expect(getHostSubdomain("acme---delivery-chat-admin.vercel.app")).toBe(
-      "acme",
-    );
+  it("ignores tenant---deployment aliases on platform hosts", () => {
+    expect(
+      getHostSubdomain("acme---delivery-chat-admin.vercel.app"),
+    ).toBeNull();
+    expect(getHostSubdomain("acme---x.up.railway.app")).toBeNull();
   });
 
   it("resolves the tenant from a custom domain subdomain", () => {

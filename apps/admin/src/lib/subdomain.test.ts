@@ -24,10 +24,11 @@ describe("getHostSubdomain", () => {
     expect(getHostSubdomain("delivery-chat-admin.vercel.app")).toBeNull();
   });
 
-  it("keeps the legacy tenant---deployment vercel format", () => {
-    expect(getHostSubdomain("acme---delivery-chat-admin.vercel.app")).toBe(
-      "acme",
-    );
+  it("never resolves a tenant from a platform host", () => {
+    expect(
+      getHostSubdomain("acme---delivery-chat-admin.vercel.app"),
+    ).toBeNull();
+    expect(getHostSubdomain("acme.up.railway.app")).toBeNull();
   });
 
   it("resolves custom domain and localhost subdomains", () => {
@@ -114,21 +115,73 @@ describe("resolveTenant", () => {
     ).toBeNull();
   });
 
-  it("still honors a legacy tenant host in query mode", () => {
+  it("ignores the host subdomain in query mode", () => {
     expect(
       resolveTenant({
-        hostname: "acme---delivery-chat-admin.vercel.app",
-        search: "?tenant=other",
+        hostname: "admin.example.com",
+        search: "?tenant=acme",
         mode: "query",
         storage: memoryStorage(),
       }),
     ).toBe("acme");
+  });
+
+  it("keeps each tab on its own tenant when another tab switches", () => {
+    const shared = memoryStorage();
+    const tabA = memoryStorage();
+    const tabB = memoryStorage();
+
+    expect(
+      resolveTenant({
+        hostname: "delivery-chat-admin.vercel.app",
+        search: "?tenant=acme",
+        mode: "query",
+        storage: tabA,
+        sharedStorage: shared,
+      }),
+    ).toBe("acme");
+    expect(
+      resolveTenant({
+        hostname: "delivery-chat-admin.vercel.app",
+        search: "?tenant=beta",
+        mode: "query",
+        storage: tabB,
+        sharedStorage: shared,
+      }),
+    ).toBe("beta");
+
+    expect(
+      resolveTenant({
+        hostname: "delivery-chat-admin.vercel.app",
+        search: "",
+        mode: "query",
+        storage: tabA,
+        sharedStorage: shared,
+      }),
+    ).toBe("acme");
+  });
+
+  it("seeds a new tab from the last tenant used in any tab", () => {
+    const shared = memoryStorage({ [TENANT_STORAGE_KEY]: "acme" });
+    const newTab = memoryStorage();
+
+    expect(
+      resolveTenant({
+        hostname: "delivery-chat-admin.vercel.app",
+        search: "",
+        mode: "query",
+        storage: newTab,
+        sharedStorage: shared,
+      }),
+    ).toBe("acme");
+    expect(newTab.data.get(TENANT_STORAGE_KEY)).toBe("acme");
   });
 });
 
 describe("getSubdomain in the browser", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
     vi.stubEnv("VITE_TENANT_MODE", "query");
   });
 
@@ -136,6 +189,7 @@ describe("getSubdomain in the browser", () => {
     vi.unstubAllEnvs();
     window.history.replaceState({}, "", "/");
     window.localStorage.clear();
+    window.sessionStorage.clear();
   });
 
   it("uses ?tenant from the current URL and remembers it", () => {

@@ -15,7 +15,7 @@ import {
 import { Eye, EyeOff, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { registrationSchema, type RegistrationFormData } from "@repo/types";
 import { registerUser } from "../lib/registration";
-import { getAdminUrl } from "../lib/urls";
+import { getAdminLoginUrl } from "../lib/urls";
 
 export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -80,10 +80,8 @@ export default function RegisterForm() {
       description: "Welcome to Delivery Chat. Redirecting to your dashboard...",
     });
 
-    const loginUrl = new URL(getAdminUrl(data.subdomain, "/login"));
-    loginUrl.searchParams.set("redirect", "/onboarding/plans");
-    loginUrl.searchParams.set(
-      "message",
+    const loginUrl = getAdminLoginUrl(
+      data.subdomain,
       "Account created. Please sign in to continue.",
     );
     setTimeout(() => {
@@ -161,15 +159,13 @@ export default function RegisterForm() {
                     <Label htmlFor="subdomain">
                       Workspace ID <span className="text-destructive">*</span>
                     </Label>
-                    <div className="flex gap-2 items-center">
-                      <Input
-                        id="subdomain"
-                        placeholder="your-company"
-                        {...register("subdomain")}
-                        onChange={handleSubdomainChange}
-                        className={errors.subdomain ? "border-destructive" : ""}
-                      />
-                    </div>
+                    <Input
+                      id="subdomain"
+                      placeholder="your-company"
+                      {...register("subdomain")}
+                      onChange={handleSubdomainChange}
+                      className={errors.subdomain ? "border-destructive" : ""}
+                    />
                     {errors.subdomain ? (
                       <p className="text-sm text-destructive flex items-center gap-1">
                         <AlertCircle className="h-3 w-3" />
@@ -177,7 +173,8 @@ export default function RegisterForm() {
                       </p>
                     ) : (
                       <p className="text-sm text-muted-foreground">
-                        You will use it to open your dashboard
+                        Lowercase letters, numbers and hyphens. You'll enter it
+                        to sign in.
                       </p>
                     )}
                   </div>

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getAbsoluteUrl,
+  getAdminLoginUrl,
   getAdminUrl,
   getApiUrl,
   getDocumentationUrl,
@@ -106,7 +107,7 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL points at the api host", () => {
       stubAdminUrl("https://api.deliverychat.online");
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL.*reserved subdomain/i,
       );
     });
@@ -114,7 +115,7 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL points at the api-dev host", () => {
       stubAdminUrl("https://api-dev.deliverychat.online");
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL.*reserved subdomain/i,
       );
     });
@@ -122,7 +123,7 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL points at the www host", () => {
       stubAdminUrl("https://www.deliverychat.online");
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL.*reserved subdomain/i,
       );
     });
@@ -140,10 +141,40 @@ describe("getAdminUrl", () => {
     it("throws when PUBLIC_ADMIN_URL is missing in production", () => {
       stubAdminUrl(undefined);
 
-      expect(() => getAdminUrl("codewise")).toThrowError(
+      expect(() => getAdminUrl("codewise", "/login")).toThrowError(
         /PUBLIC_ADMIN_URL is required/i,
       );
     });
+  });
+});
+
+describe("getAdminLoginUrl", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    restoreLocation();
+  });
+
+  it("builds the post-signup login URL on the single admin host", () => {
+    setProdHostname("delivery-chat-web.vercel.app");
+    stubAdminUrl("https://delivery-chat-admin.vercel.app");
+
+    const url = new URL(getAdminLoginUrl("acme", "Email verified."));
+
+    expect(url.origin).toBe("https://delivery-chat-admin.vercel.app");
+    expect(url.pathname).toBe("/login");
+    expect(url.searchParams.get("tenant")).toBe("acme");
+    expect(url.searchParams.get("redirect")).toBe("/onboarding/plans");
+    expect(url.searchParams.get("message")).toBe("Email verified.");
+  });
+
+  it("builds the post-signup login URL on the localhost subdomain", () => {
+    setProdHostname("localhost");
+
+    const url = new URL(getAdminLoginUrl("acme", "Hi"));
+
+    expect(url.host).toBe("acme.localhost:3000");
+    expect(url.pathname).toBe("/login");
+    expect(url.searchParams.has("tenant")).toBe(false);
   });
 });
 

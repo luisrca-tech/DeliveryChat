@@ -1,5 +1,6 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
+import { isValidAdminUrlSetting } from "./lib/adminUrl.js";
 
 /**
  * Environment variables schema for hono-api.
@@ -14,7 +15,13 @@ export const env = createEnv({
     PORT: z.string().optional(),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.string().url(),
-    ADMIN_URL: z.string().min(1).optional(),
+    ADMIN_URL: z
+      .string()
+      .refine(isValidAdminUrlSetting, {
+        message:
+          "ADMIN_URL must be an http(s) URL, optionally with a [tenant] template",
+      })
+      .optional(),
     ADMIN_TENANT_MODE: z.enum(["query", "subdomain"]).optional(),
     RESEND_API_KEY: z.string().min(1),
     RESEND_EMAIL_TO: z.string().email(),

@@ -148,11 +148,11 @@ export const auth = betterAuth({
           data.role,
         );
         // Link points to the admin frontend, which calls acceptInvitation client-side
-        const inviteLink = buildAdminUrl(
-          data.organization.slug,
-          `/accept-invitation?invitationId=${encodeURIComponent(data.id)}`,
-        );
         try {
+          const inviteLink = buildAdminUrl(
+            data.organization.slug,
+            `/accept-invitation?invitationId=${encodeURIComponent(data.id)}`,
+          );
           await sendOrganizationInvitationEmail({
             email: data.email,
             inviterName: data.inviter.user.name,
