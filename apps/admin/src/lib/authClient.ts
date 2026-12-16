@@ -11,10 +11,15 @@ export const authClient = createAuthClient({
       type: "Bearer",
       token: () => getBearerToken() || "",
     },
-    headers: (() => {
+    // Resolved per request: on the single admin host the tenant comes from
+    // ?tenant / localStorage and can change after this module loads.
+    onRequest: (ctx) => {
       const tenant = typeof window !== "undefined" ? getSubdomain() : null;
-      return tenant ? { "X-Tenant-Slug": tenant } : undefined;
-    })(),
+      if (tenant && !ctx.headers.has("X-Tenant-Slug")) {
+        ctx.headers.set("X-Tenant-Slug", tenant);
+      }
+      return ctx;
+    },
     onSuccess: (ctx: { response: Response }) => {
       const authToken = ctx.response.headers.get("set-auth-token");
       if (authToken) {

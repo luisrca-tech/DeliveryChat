@@ -23,22 +23,22 @@ export function SubdomainForm() {
       <div className="w-full max-w-md mx-auto px-4">
         <div className="space-y-6">
           <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold">Subdomain Required</h1>
+            <h1 className="text-3xl font-bold">Find your workspace</h1>
             <p className="text-sm text-muted-foreground">
-              Enter your tenant subdomain to continue
+              Enter the workspace ID you chose when signing up
             </p>
           </div>
 
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="subdomain">
-                Subdomain <span className="text-destructive">*</span>
+                Workspace ID <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
                 <Input
                   id="subdomain"
                   type="text"
-                  placeholder="tenant"
+                  placeholder="acme"
                   {...register("subdomain")}
                   onChange={handleSubdomainChange}
                   disabled={isSubmitting}
@@ -70,11 +70,11 @@ export function SubdomainForm() {
               ) : tenantExists === true ? (
                 <p className="text-sm text-primary flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3" />
-                  Tenant found
+                  Workspace found
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Example: tenant.localhost:3000
+                  Lowercase letters, numbers and hyphens
                 </p>
               )}
             </div>
