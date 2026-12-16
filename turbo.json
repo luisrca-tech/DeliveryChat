@@ -9,6 +9,7 @@
       "outputs": ["dist/**", "build/**", ".next/**", "!.next/cache/**"],
       "env": [
         "NODE_ENV",
+        "SKIP_ENV_VALIDATION",
         "BETTER_AUTH_SECRET",
         "BETTER_AUTH_URL",
         "ADMIN_URL",

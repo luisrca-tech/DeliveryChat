@@ -122,10 +122,14 @@ export default function Playground() {
 
         <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label
+              htmlFor="playground-api-base-url"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            >
               API Base URL
             </label>
             <input
+              id="playground-api-base-url"
               type="text"
               value={apiBaseUrl}
               onChange={(e) => setApiBaseUrl(e.target.value)}
@@ -136,10 +140,14 @@ export default function Playground() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label
+              htmlFor="playground-app-id"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            >
               Application ID
             </label>
             <input
+              id="playground-app-id"
               type="text"
               value={appId}
               onChange={(e) => setAppId(e.target.value)}
