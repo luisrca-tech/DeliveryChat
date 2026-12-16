@@ -29,6 +29,7 @@ describe("getHostSubdomain", () => {
       getHostSubdomain("acme---delivery-chat-admin.vercel.app"),
     ).toBeNull();
     expect(getHostSubdomain("acme.up.railway.app")).toBeNull();
+    expect(getHostSubdomain("delivery-chat-admin.vercel.app.")).toBeNull();
   });
 
   it("resolves custom domain and localhost subdomains", () => {

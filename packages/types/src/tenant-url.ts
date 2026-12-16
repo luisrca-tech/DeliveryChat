@@ -24,7 +24,8 @@ export const PLATFORM_HOST_SUFFIXES = [".vercel.app", ".railway.app"] as const;
 const TEMPLATE_TOKENS = ["[tenant]", "<tenant>"] as const;
 
 export function isPlatformHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
+  // A trailing dot (FQDN form) names the same host.
+  const host = hostname.toLowerCase().replace(/\.$/, "");
   return PLATFORM_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix));
 }
 

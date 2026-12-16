@@ -21,6 +21,7 @@ const hosts = [
   "delivery-chat-admin.vercel.app",
   "delivery-chat-api.up.railway.app",
   "api.example.com",
+  "delivery-chat-admin.vercel.app.",
 ];
 const slugs = ["acme", " Acme ", "-bad", "a.b", "", null];
 

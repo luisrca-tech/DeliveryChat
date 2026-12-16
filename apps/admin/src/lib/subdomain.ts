@@ -23,7 +23,7 @@ export const TENANT_STORAGE_KEY = "delivery_chat_tenant";
 type TenantStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export function getHostSubdomain(hostname: string): string | null {
-  const h = hostname.toLowerCase();
+  const h = hostname.toLowerCase().replace(/\.$/, "");
 
   if (h === "localhost" || h === "127.0.0.1") return null;
 

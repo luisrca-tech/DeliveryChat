@@ -153,5 +153,6 @@ describe("isPlatformHost", () => {
     expect(isPlatformHost("delivery-chat-api.up.railway.app")).toBe(true);
     expect(isPlatformHost("api.example.com")).toBe(false);
     expect(isPlatformHost("vercel.app.example.com")).toBe(false);
+    expect(isPlatformHost("delivery-chat-admin.vercel.app.")).toBe(true);
   });
 });

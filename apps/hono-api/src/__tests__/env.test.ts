@@ -18,7 +18,9 @@ describe("env.ts", () => {
       fileURLToPath(new URL("../env.ts", import.meta.url)),
       "utf8",
     );
-    expect(source).not.toMatch(/from\s+["']\.{1,2}\//);
+    expect(source).not.toMatch(
+      /(?:from\s+|import\s*\(?\s*|require\(\s*)["']\.{1,2}\//,
+    );
   });
 });
 
