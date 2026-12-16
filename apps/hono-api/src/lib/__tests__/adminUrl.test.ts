@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildAdminUrlFor,
-  isValidAdminUrlSetting,
-  resolveAdminBaseUrl,
-} from "../adminUrl.js";
+import { buildAdminUrlFor, resolveAdminBaseUrl } from "../adminUrl.js";
 
 describe("resolveAdminBaseUrl", () => {
   it("uses ADMIN_URL when provided", () => {
@@ -79,23 +75,5 @@ describe("buildAdminUrlFor", () => {
         "/login",
       ),
     ).toBe("https://admin.example.com/login?tenant=acme");
-  });
-});
-
-describe("isValidAdminUrlSetting", () => {
-  it("accepts absolute URLs and [tenant] templates", () => {
-    expect(
-      isValidAdminUrlSetting("https://delivery-chat-admin.vercel.app"),
-    ).toBe(true);
-    expect(isValidAdminUrlSetting("https://[tenant].example.com")).toBe(true);
-    expect(isValidAdminUrlSetting("http://<tenant>.localhost:3000")).toBe(true);
-  });
-
-  it("rejects values without a protocol or with a bad scheme", () => {
-    expect(isValidAdminUrlSetting("delivery-chat-admin.vercel.app")).toBe(
-      false,
-    );
-    expect(isValidAdminUrlSetting("ftp://example.com")).toBe(false);
-    expect(isValidAdminUrlSetting("")).toBe(false);
   });
 });

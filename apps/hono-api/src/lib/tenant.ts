@@ -16,7 +16,8 @@ function stripPort(host: string): string {
 
 export function getHostSubdomain(host: string | null): string | null {
   if (!host) return null;
-  const hostname = stripPort(host).toLowerCase();
+  // A trailing dot (FQDN form) names the same host; drop it so suffix checks hold.
+  const hostname = stripPort(host).toLowerCase().replace(/\.$/, "");
   if (!hostname) return null;
 
   if (

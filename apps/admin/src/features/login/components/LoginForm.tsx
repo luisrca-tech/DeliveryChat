@@ -138,7 +138,7 @@ export function LoginForm({ redirectPath = "/" }: LoginFormProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2">
             {workspace ? (
               <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
                 <span className="shrink-0">Workspace</span>

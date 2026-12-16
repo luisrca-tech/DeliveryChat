@@ -115,7 +115,7 @@ Subdomain resolution priority in `requestContext.ts` + `tenant.ts`:
 
 1. `X-Tenant-Slug` header (explicit)
 2. `Origin` → `Referer` → `X-Forwarded-Host` → `Host` (derived)
-3. Special handling: `localhost` → no tenant; `*.localhost` → strip suffix; `*.vercel.app` → parse `[tenant]---[hash]` format; `api`/`api-dev`/`www` → no tenant.
+3. Special handling: `localhost` → no tenant; `*.localhost` → strip suffix; `*.vercel.app` / `*.railway.app` → no tenant (single admin host uses `?tenant=` + `X-Tenant-Slug`, see `apps/admin/src/features/subdomain/docs/single-host-tenant-mode.md`); `api`/`api-dev`/`www` → no tenant.
 
 ### Frontend (admin)
 

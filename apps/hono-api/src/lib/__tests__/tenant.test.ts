@@ -38,6 +38,11 @@ describe("getHostSubdomain", () => {
     expect(getHostSubdomain("acme.localhost:3000")).toBe("acme");
   });
 
+  it("treats a trailing-dot FQDN like the plain host", () => {
+    expect(getHostSubdomain("delivery-chat-admin.vercel.app.")).toBeNull();
+    expect(getHostSubdomain("acme.example.com.:443")).toBe("acme");
+  });
+
   it("returns null for empty input", () => {
     expect(getHostSubdomain(null)).toBeNull();
     expect(getHostSubdomain("")).toBeNull();

@@ -1,6 +1,22 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
-import { isValidAdminUrlSetting } from "./lib/adminUrl.js";
+
+/**
+ * `ADMIN_URL` must be an http(s) URL, optionally with a `[tenant]` template.
+ * Kept inline: drizzle.config.ts loads this file through esbuild-register,
+ * which cannot resolve relative `.js` specifiers to `.ts` sources.
+ */
+export function isValidAdminUrlSetting(value: string): boolean {
+  const probe = value
+    .replaceAll("[tenant]", "tenant")
+    .replaceAll("<tenant>", "tenant");
+  try {
+    const url = new URL(probe);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Environment variables schema for hono-api.

@@ -214,10 +214,11 @@ export async function handleSubscriptionUpdated(
     ? findAiAddonItem(subscription)
     : null;
   if (aiAddonJustActivated && billingEmail && activatedItem) {
-    const settingsUrl = buildAdminUrl(org.slug, "/settings/billing");
     const amount = formatMoney(activatedItem.price?.unit_amount);
     const currency = activatedItem.price?.currency ?? null;
     emailTasks.push(async () => {
+      // Built here so an unusable slug only fails the email, not the webhook.
+      const settingsUrl = buildAdminUrl(org.slug, "/settings/billing");
       await sendAiAddonActivatedEmail({
         email: billingEmail,
         amount,

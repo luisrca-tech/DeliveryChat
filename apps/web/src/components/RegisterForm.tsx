@@ -77,7 +77,7 @@ export default function RegisterForm() {
     }
 
     toast.success("Account Created Successfully!", {
-      description: "Welcome to Delivery Chat. Redirecting to your dashboard...",
+      description: "Welcome to Delivery Chat. Redirecting you to sign in...",
     });
 
     const loginUrl = getAdminLoginUrl(

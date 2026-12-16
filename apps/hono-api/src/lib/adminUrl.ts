@@ -19,19 +19,6 @@ export type AdminUrlEnv = {
 const DEV_ADMIN_URL = "http://[tenant].localhost:3000";
 const DEFAULT_DEPLOYED_ADMIN_URL = "https://delivery-chat-admin.vercel.app";
 
-/** `ADMIN_URL` must be an http(s) URL, optionally with a `[tenant]` template. */
-export function isValidAdminUrlSetting(value: string): boolean {
-  const probe = value
-    .replaceAll("[tenant]", "tenant")
-    .replaceAll("<tenant>", "tenant");
-  try {
-    const url = new URL(probe);
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
 export function resolveAdminBaseUrl(env: AdminUrlEnv): string {
   if (env.ADMIN_URL) return env.ADMIN_URL;
   return env.NODE_ENV === "development" || env.NODE_ENV === "test"
