@@ -161,7 +161,7 @@ export function AiContextPage({ applicationId }: AiContextPageProps) {
           <div className="flex flex-col gap-3">
             <InterviewEyebrow>AI Context · {applicationName}</InterviewEyebrow>
             <h1 className="interview-display text-3xl font-medium leading-[1.1] tracking-tight text-[var(--interview-color-foreground)] md:text-5xl">
-              Your assistant's brief
+              Your assistant&apos;s brief
             </h1>
             <p className="interview-italic text-base leading-relaxed text-[var(--interview-color-muted)] md:text-lg">
               Completed by {completer}

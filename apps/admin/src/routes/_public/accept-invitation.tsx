@@ -2,7 +2,6 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { authClient } from "@/lib/authClient";
 import { getApiBaseUrl } from "@/lib/urls";
-import { setBearerToken } from "@/lib/bearerToken";
 import { Button } from "@repo/ui/components/ui/button";
 import { Input } from "@repo/ui/components/ui/input";
 import { Label } from "@repo/ui/components/ui/label";
@@ -134,8 +133,6 @@ function AcceptInvitationPage() {
           setIsSubmitting(false);
           return;
         }
-        const token = signInResult.response?.headers?.get("set-auth-token");
-        if (token) setBearerToken(token);
       } else {
         // New user — create account
         const signUpResult = await authClient.signUp.email({
@@ -161,8 +158,6 @@ function AcceptInvitationPage() {
               setIsSubmitting(false);
               return;
             }
-            const token = signInResult.response?.headers?.get("set-auth-token");
-            if (token) setBearerToken(token);
           } else {
             setSubmitError(
               signUpResult.error.message ?? "Failed to create account",
@@ -170,9 +165,6 @@ function AcceptInvitationPage() {
             setIsSubmitting(false);
             return;
           }
-        } else {
-          const token = signUpResult.response?.headers?.get("set-auth-token");
-          if (token) setBearerToken(token);
         }
       }
 
@@ -282,6 +274,7 @@ function AcceptInvitationPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your full name"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- first field of a single-purpose form
               autoFocus
             />
           </div>
@@ -298,6 +291,7 @@ function AcceptInvitationPage() {
                 ? "Your existing password"
                 : "At least 8 characters"
             }
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- only field for returning users
             autoFocus={isReturningUser}
           />
         </div>

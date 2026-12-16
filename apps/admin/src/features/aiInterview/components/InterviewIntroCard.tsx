@@ -29,7 +29,7 @@ export function InterviewIntroCard({
         <header className="flex flex-col gap-6">
           <InterviewEyebrow>AI Context · New Interview</InterviewEyebrow>
           <h1 className="interview-display text-4xl font-medium leading-[1.1] tracking-tight md:text-5xl">
-            Let's give your assistant a voice.
+            Let&apos;s give your assistant a voice.
           </h1>
           <p className="interview-italic max-w-[52ch] text-lg leading-relaxed text-[var(--interview-color-muted)] md:text-xl">
             A short, guided interview so the AI understands your business,

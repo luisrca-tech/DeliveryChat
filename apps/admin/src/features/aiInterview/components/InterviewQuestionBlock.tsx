@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@repo/ui/lib/utils";
+import type { InterviewLogEntry } from "../types/aiInterview.types";
 import {
   InterviewEyebrow,
   type InterviewEyebrowVariant,
@@ -12,7 +13,7 @@ export type InterviewQuestionGuardrailAction =
 export type InterviewQuestionBlockProps = {
   topic?: string;
   round: number;
-  intent?: "final_question";
+  intent?: InterviewLogEntry["intent"];
   guardrailAction?: InterviewQuestionGuardrailAction;
   children: ReactNode;
   className?: string;
@@ -34,7 +35,7 @@ type EyebrowDescriptor = {
 function describeEyebrow(
   topicLabel: string,
   round: number,
-  intent: "final_question" | undefined,
+  intent: InterviewLogEntry["intent"],
   guardrailAction: InterviewQuestionGuardrailAction | undefined,
 ): EyebrowDescriptor {
   if (intent === "final_question") {

@@ -50,7 +50,7 @@ describe("useRequireRole", () => {
         trialEndsAt: null,
       },
       isLoading: false,
-    } as any);
+    } as never);
 
     const { result } = renderHook(
       () => useRequireRole(["admin", "super_admin"]),
@@ -73,7 +73,7 @@ describe("useRequireRole", () => {
         trialEndsAt: null,
       },
       isLoading: false,
-    } as any);
+    } as never);
 
     renderHook(() => useRequireRole(["admin", "super_admin"]), {
       wrapper: createWrapper(),
@@ -86,7 +86,7 @@ describe("useRequireRole", () => {
     vi.mocked(useBillingStatusQuery).mockReturnValue({
       data: undefined,
       isLoading: true,
-    } as any);
+    } as never);
 
     const { result } = renderHook(
       () => useRequireRole(["admin", "super_admin"]),
@@ -102,7 +102,7 @@ describe("useRequireRole", () => {
     vi.mocked(useBillingStatusQuery).mockReturnValue({
       data: undefined,
       isLoading: false,
-    } as any);
+    } as never);
 
     renderHook(() => useRequireRole(["admin", "super_admin"]), {
       wrapper: createWrapper(),

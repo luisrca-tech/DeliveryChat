@@ -2,6 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { buildConversationMutationOptions } from "./conversationMutationFactory";
 import type { ConversationsListResponse } from "../types/chat.types";
 
+function assertOptimistic<T extends object>(
+  options: T,
+): asserts options is Extract<T, { onMutate: unknown }> {
+  if (!("onMutate" in options)) {
+    throw new Error("Expected optimistic mutation options");
+  }
+}
+
 function makeListResponse(
   overrides: Partial<ConversationsListResponse> = {},
 ): ConversationsListResponse {
@@ -77,6 +85,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
         optimisticUpdater: (data) => data,
       });
+      assertOptimistic(options);
 
       await options.onMutate!("conv-1");
 
@@ -90,6 +99,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
         optimisticUpdater: (data) => data,
       });
+      assertOptimistic(options);
 
       const context = await options.onMutate!("conv-1");
 
@@ -124,6 +134,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
         optimisticUpdater: updater,
       });
+      assertOptimistic(options);
 
       await options.onMutate!("conv-1");
 
@@ -154,6 +165,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
         optimisticUpdater: (data) => data,
       });
+      assertOptimistic(options);
 
       options.onError!(new Error("fail"), "conv-1", { snapshot });
 
@@ -168,6 +180,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
         optimisticUpdater: (data) => data,
       });
+      assertOptimistic(options);
 
       options.onError!(new Error("fail"), "conv-1", undefined);
 
@@ -179,6 +192,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
         optimisticUpdater: (data) => data,
       });
+      assertOptimistic(options);
 
       await options.onSettled!();
 
@@ -194,7 +208,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
       });
 
-      expect(options.onMutate).toBeUndefined();
+      expect("onMutate" in options).toBe(false);
     });
 
     it("does not define onError", () => {
@@ -202,7 +216,7 @@ describe("buildConversationMutationOptions", () => {
         mutationFn: vi.fn(),
       });
 
-      expect(options.onError).toBeUndefined();
+      expect("onError" in options).toBe(false);
     });
 
     it("invalidates all conversation queries on settled", async () => {

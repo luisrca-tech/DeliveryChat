@@ -129,7 +129,7 @@ describe("inferFilterForConversation", () => {
 
   describe("fallback", () => {
     it("returns 'queue' for unknown status", () => {
-      const conv = makeConversation({ status: "unknown" as any });
+      const conv = makeConversation({ status: "unknown" as never });
       expect(inferFilterForConversation(conv, "operator", USER_ID)).toBe(
         "queue",
       );

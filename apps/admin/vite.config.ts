@@ -5,9 +5,14 @@ import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type PluginOption } from "vite";
 import viteTsConfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
+
+// nitro resolves its own install of the same vite version (a separate bun
+// peer-dependency copy), so its Plugin type is nominally distinct from ours
+// even though the objects are identical at runtime.
+const nitroPlugins = nitro() as PluginOption;
 
 const adminDir = dirname(fileURLToPath(import.meta.url));
 
@@ -36,7 +41,7 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart(),
     viteReact(),
-    nitro(),
+    nitroPlugins,
   ],
   resolve: {
     dedupe: [

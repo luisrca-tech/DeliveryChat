@@ -166,7 +166,6 @@ export function MembersPage() {
         const invId = deleteTarget.id.replace("inv-", "");
         const result = await authClient.organization.cancelInvitation({
           invitationId: invId,
-          organizationId,
         });
         if (result.error) {
           toast.error("Failed to cancel invitation", {

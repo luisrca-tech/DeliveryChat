@@ -335,7 +335,6 @@ function DetailRow({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      // eslint-disable-next-line no-console
       console.error(`Failed to copy ${label} to clipboard`, error);
       toast.error(`Failed to copy ${label} to clipboard`);
     }
