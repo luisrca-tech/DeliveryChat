@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { organization } from "../db/schema/organization.js";
+import { isPlatformHost } from "./tenantUrl.js";
 
 function stripPort(host: string): string {
   const raw = host.split(",")[0]?.trim() ?? "";
@@ -30,10 +31,13 @@ export function getHostSubdomain(host: string | null): string | null {
     return hostname.slice(0, -".localhost".length) || null;
   }
 
-  if (hostname.endsWith(".vercel.app")) {
-    const firstLabel = hostname.replace(".vercel.app", "").split(".")[0] || "";
-    const tenant = firstLabel.split("---")[0] || null;
-    return tenant || null;
+  if (isPlatformHost(hostname)) {
+    // A project host on a shared platform (`my-admin.vercel.app`,
+    // `my-api.up.railway.app`) never encodes a tenant. Only the legacy
+    // `[tenant]---[deployment].vercel.app` format does.
+    const firstLabel = hostname.split(".")[0] ?? "";
+    if (!firstLabel.includes("---")) return null;
+    return firstLabel.split("---")[0] || null;
   }
 
   const labels = hostname.split(".").filter(Boolean);

@@ -5,8 +5,10 @@ import * as React from "react";
 
 const resend = new Resend(env.RESEND_API_KEY);
 
+// Resend's shared test sender. It only delivers to the Resend account owner;
+// set EMAIL_FROM to an address on a domain verified in Resend for real mail.
 const getFromEmail = () =>
-  env.EMAIL_FROM || "Delivery Chat <noreply@deliverychat.online>";
+  env.EMAIL_FROM || "Delivery Chat <onboarding@resend.dev>";
 
 async function renderEmail(template: React.ReactElement): Promise<{
   html: string;

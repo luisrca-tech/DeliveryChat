@@ -8,7 +8,7 @@ import { user as userTable } from "../../db/schema/users.js";
 import { env } from "../../env.js";
 import { getTenantAuth, requireRole } from "../../lib/middleware/auth.js";
 import { jsonError, HTTP_STATUS, ERROR_MESSAGES } from "../../lib/http.js";
-import { getUserAdminUrl } from "../../lib/auth.js";
+import { buildAdminUrl } from "../../lib/adminUrlFromEnv.js";
 import { stripe } from "../../lib/stripe.js";
 import { sendEnterprisePlanRequestEmail } from "../../lib/email/index.js";
 import { checkoutBodySchema } from "./schemas.js";
@@ -64,10 +64,6 @@ export const checkoutRoute = new Hono().post(
           ? env.STRIPE_BASIC_PRICE_KEY
           : env.STRIPE_PREMIUM_PRICE_KEY;
 
-      const adminBaseUrl = await getUserAdminUrl(
-        auth.user.id,
-        c.req.raw.headers,
-      );
 
       const isAlreadyTrialing = organization.planStatus === "trialing";
 
@@ -76,8 +72,11 @@ export const checkoutRoute = new Hono().post(
         currency,
         line_items: [{ price, quantity: 1 }],
         client_reference_id: organization.id,
-        success_url: `${adminBaseUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${adminBaseUrl}/settings/billing`,
+        success_url: buildAdminUrl(
+          organization.slug,
+          "/billing/success?session_id={CHECKOUT_SESSION_ID}",
+        ),
+        cancel_url: buildAdminUrl(organization.slug, "/settings/billing"),
         billing_address_collection: "required",
         metadata: { plan: planUpper },
         subscription_data: {

@@ -83,7 +83,8 @@ describe("resolveOrCreateVisitor", () => {
 
 describe("visitor constants", () => {
   it("exports the anonymous email domain", () => {
-    expect(ANONYMOUS_EMAIL_DOMAIN).toBe("anonymous.deliverychat.online");
+    // Reserved TLD (RFC 2606): synthetic visitor emails must never be deliverable.
+    expect(ANONYMOUS_EMAIL_DOMAIN).toBe("anonymous.deliverychat.invalid");
   });
 
   it("exports the default visitor name", () => {

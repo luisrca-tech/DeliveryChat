@@ -5,7 +5,7 @@ import { organization as organizationTable } from "../../db/schema/organization.
 import { user as userTable } from "../../db/schema/users.js";
 import { getTenantAuth, requireRole } from "../../lib/middleware/auth.js";
 import { jsonError, HTTP_STATUS, ERROR_MESSAGES } from "../../lib/http.js";
-import { getUserAdminUrl } from "../../lib/auth.js";
+import { buildAdminUrl } from "../../lib/adminUrlFromEnv.js";
 import { stripe } from "../../lib/stripe.js";
 
 export const portalRoute = new Hono().post(
@@ -54,14 +54,9 @@ export const portalRoute = new Hono().post(
           .where(eq(organizationTable.id, organization.id));
       }
 
-      const adminBaseUrl = await getUserAdminUrl(
-        auth.user.id,
-        c.req.raw.headers,
-      );
-
       const session = await stripe.billingPortal.sessions.create({
         customer: stripeCustomerId,
-        return_url: `${adminBaseUrl}/settings/billing`,
+        return_url: buildAdminUrl(organization.slug, "/settings/billing"),
       });
 
       return c.json({ url: session.url });

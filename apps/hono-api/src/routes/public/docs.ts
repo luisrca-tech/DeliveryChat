@@ -21,8 +21,8 @@ export type DocEntry = {
   content: string;
 };
 
-/** Public docs site — a plain constant (no env var exists for it). */
-const DOCS_BASE_URL = "https://docs.deliverychat.online/v1";
+/** Public docs site — a plain constant, kept in sync with apps/docs hosting. */
+const DOCS_BASE_URL = "https://delivery-chat-docs.vercel.app/v1";
 
 /** Content payloads are capped so tool responses stay compact (~8KB). */
 const MAX_CONTENT_CHARS = 8000;

@@ -68,11 +68,9 @@ vi.mock("../../../env.js", () => ({
     STRIPE_BASIC_PRICE_KEY: "price_basic",
     STRIPE_PREMIUM_PRICE_KEY: "price_premium",
     STRIPE_AUTOMATIC_TAX_ENABLED: false,
+    NODE_ENV: "production",
+    ADMIN_URL: "https://delivery-chat-admin.vercel.app",
   },
-}));
-
-vi.mock("../../../lib/auth.js", () => ({
-  getUserAdminUrl: vi.fn().mockResolvedValue("https://admin.test.com"),
 }));
 
 vi.mock("../../../lib/email/index.js", () => ({
@@ -220,5 +218,39 @@ describe("POST /billing/checkout — currency selection", () => {
 
     expect(res.status).toBe(400);
     expect(mockCheckoutSessionsCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /billing/checkout — return URLs", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockOrganization = { ...mockOrganization, slug: "test-org" };
+
+    mockDbSelect.mockReturnValue(
+      chainMock([{ email: "user@test.com", name: "Test User" }]),
+    );
+    mockDbInsert.mockReturnValue(chainMock([]));
+
+    mockCheckoutSessionsCreate.mockResolvedValue({
+      url: "https://checkout.stripe.com/session",
+    } as unknown as Stripe.Response<Stripe.Checkout.Session>);
+  });
+
+  it("points success and cancel URLs at the current tenant on the single admin host", async () => {
+    const res = await app.request("/billing/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan: "premium" }),
+    });
+
+    expect(res.status).toBe(200);
+
+    const createArgs = mockCheckoutSessionsCreate.mock.calls[0]?.[0];
+    expect(createArgs.success_url).toBe(
+      "https://delivery-chat-admin.vercel.app/billing/success?session_id={CHECKOUT_SESSION_ID}&tenant=test-org",
+    );
+    expect(createArgs.cancel_url).toBe(
+      "https://delivery-chat-admin.vercel.app/settings/billing?tenant=test-org",
+    );
   });
 });

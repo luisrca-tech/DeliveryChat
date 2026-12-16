@@ -14,6 +14,8 @@ export const env = createEnv({
     PORT: z.string().optional(),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.string().url(),
+    ADMIN_URL: z.string().min(1).optional(),
+    ADMIN_TENANT_MODE: z.enum(["query", "subdomain"]).optional(),
     RESEND_API_KEY: z.string().min(1),
     RESEND_EMAIL_TO: z.string().email(),
     ALLOWED_ORIGINS: z
@@ -65,6 +67,8 @@ export const env = createEnv({
     PORT: process.env.PORT,
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+    ADMIN_URL: process.env.ADMIN_URL,
+    ADMIN_TENANT_MODE: process.env.ADMIN_TENANT_MODE,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     RESEND_EMAIL_TO: process.env.RESEND_EMAIL_TO,
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,

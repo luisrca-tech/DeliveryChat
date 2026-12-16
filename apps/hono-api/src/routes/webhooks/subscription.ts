@@ -10,22 +10,11 @@ import {
 import { formatDate } from "../../utils/date.js";
 import { resolvePlan } from "../../lib/stripePlan.js";
 import { formatMoney } from "./utils.js";
+import { buildAdminUrl } from "../../lib/adminUrlFromEnv.js";
 import {
   deriveAddonEntitlement,
   findAiAddonItem,
 } from "../../features/ai/entitlement.js";
-
-/**
- * Builds the admin settings URL for a tenant from its slug, mirroring the
- * host convention used when sending organization invitation emails.
- */
-function buildAdminSettingsUrl(orgSlug: string): string {
-  const isDev = process.env.NODE_ENV !== "production";
-  const adminHost = isDev
-    ? `http://${orgSlug}.localhost:3000`
-    : `https://${orgSlug}.deliverychat.online`;
-  return `${adminHost}/settings/billing`;
-}
 import type { HandlerContext } from "./types.js";
 
 export async function handleSubscriptionCreated(
@@ -225,7 +214,7 @@ export async function handleSubscriptionUpdated(
     ? findAiAddonItem(subscription)
     : null;
   if (aiAddonJustActivated && billingEmail && activatedItem) {
-    const settingsUrl = buildAdminSettingsUrl(org.slug);
+    const settingsUrl = buildAdminUrl(org.slug, "/settings/billing");
     const amount = formatMoney(activatedItem.price?.unit_amount);
     const currency = activatedItem.price?.currency ?? null;
     emailTasks.push(async () => {
