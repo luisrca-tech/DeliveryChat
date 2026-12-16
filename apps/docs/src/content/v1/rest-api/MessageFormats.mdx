@@ -70,7 +70,7 @@ All message responses (REST and WebSocket) include three content-related fields:
 To send a rich text message, set `contentFormat` to `"lexical"` and provide a valid Lexical editor state JSON string in `content`:
 
 ```bash
-curl -X POST https://api.deliverychat.online/api/v1/conversations/conv-uuid/messages \
+curl -X POST https://delivery-chat-api.up.railway.app/api/v1/conversations/conv-uuid/messages \
   -H "Authorization: Bearer dk_live_your_api_key" \
   -H "X-App-Id: your-app-id" \
   -H "X-Visitor-Id: 550e8400-e29b-41d4-a716-446655440000" \

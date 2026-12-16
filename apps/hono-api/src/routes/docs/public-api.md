@@ -122,7 +122,7 @@ plans.
 
 The docs live in the **same monorepo** as source MDX
 (`apps/docs/src/content/v1/**/*.mdx`, a Nextra site deployed at
-`https://docs.deliverychat.online/v1/<slug>`). Fetching + HTML-parsing the
+`https://delivery-chat-docs.vercel.app/v1/<slug>`). Fetching + HTML-parsing the
 deployed Next.js app at runtime would be fragile, so instead a build step
 snapshots the MDX into hono-api:
 
@@ -141,7 +141,7 @@ snapshots the MDX into hono-api:
 `slug` conventions mirror Nextra routing: the root `index.mdx` → slug `index`
 (url = the `/v1` base), a folder's `index.mdx` → the folder slug (e.g.
 `ai-assistant`), and nested files → `dir/file` (e.g. `sdk/methods`). `url` in
-every response is `https://docs.deliverychat.online/v1/<slug>` (`DOCS_BASE_URL`
+every response is `https://delivery-chat-docs.vercel.app/v1/<slug>` (`DOCS_BASE_URL`
 constant — there is no docs-site env var, and none was added).
 
 ## `GET /api/v1/public/docs/pages`

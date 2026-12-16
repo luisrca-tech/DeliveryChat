@@ -13,7 +13,7 @@ import { init, getSdkApi, destroy } from "@deliverychat/sdk";
 
 init({
   appId: process.env.NEXT_PUBLIC_DELIVERYCHAT_APP_ID, // or VITE_DELIVERYCHAT_APP_ID, etc.
-  apiBaseUrl: process.env.NEXT_PUBLIC_DELIVERYCHAT_API_URL, // e.g. "https://api.deliverychat.online"
+  apiBaseUrl: process.env.NEXT_PUBLIC_DELIVERYCHAT_API_URL, // e.g. "https://delivery-chat-api.up.railway.app"
 });
 
 const chat = getSdkApi();
@@ -23,7 +23,7 @@ const chat = getSdkApi();
 
 - Must be the origin only (protocol + host + optional port).
 - NEVER append \`/api/v1\` — the SDK handles path construction internally.
-- Examples: \`"https://api.deliverychat.online"\`, \`"http://localhost:8000"\`
+- Examples: \`"https://delivery-chat-api.up.railway.app"\`, \`"http://localhost:8000"\`
 
 ### Environment variable naming by framework
 
@@ -47,7 +47,7 @@ import { useEffect } from "react";
 
 function App() {
   useEffect(() => {
-    init({ appId: "YOUR_APP_ID", apiBaseUrl: "https://api.deliverychat.online" });
+    init({ appId: "YOUR_APP_ID", apiBaseUrl: "https://delivery-chat-api.up.railway.app" });
     return () => { destroy(); };
   }, []);
 
@@ -62,7 +62,7 @@ import { init, destroy } from "@deliverychat/sdk";
 import { onMounted, onUnmounted } from "vue";
 
 onMounted(() => {
-  init({ appId: "YOUR_APP_ID", apiBaseUrl: "https://api.deliverychat.online" });
+  init({ appId: "YOUR_APP_ID", apiBaseUrl: "https://delivery-chat-api.up.railway.app" });
 });
 onUnmounted(() => { destroy(); });
 \`\`\`
@@ -73,7 +73,7 @@ onUnmounted(() => { destroy(); });
 import { init } from "@deliverychat/sdk";
 
 document.addEventListener("DOMContentLoaded", () => {
-  init({ appId: "YOUR_APP_ID", apiBaseUrl: "https://api.deliverychat.online" });
+  init({ appId: "YOUR_APP_ID", apiBaseUrl: "https://delivery-chat-api.up.railway.app" });
 });
 \`\`\`
 

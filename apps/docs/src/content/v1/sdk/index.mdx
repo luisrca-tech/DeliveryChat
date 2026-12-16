@@ -40,7 +40,7 @@ chat.on("ready", () => {
 
 <Callout type="info" title="apiBaseUrl is origin-only">
   The <code>apiBaseUrl</code> option must be the origin only (protocol + host + optional port). <strong>Never append <code>/api/v1</code></strong> — the SDK handles path construction internally.<br /><br />
-  Examples: <code>"https://api.deliverychat.online"</code>, <code>"http://localhost:8000"</code>
+  Examples: <code>"https://delivery-chat-api.up.railway.app"</code>, <code>"http://localhost:8000"</code>
 </Callout>
 
 ### Environment variable naming by framework
@@ -99,7 +99,7 @@ import { init } from "@deliverychat/sdk";
 document.addEventListener("DOMContentLoaded", () => {
   init({
     appId: "YOUR_APP_ID",
-    apiBaseUrl: "https://api.deliverychat.online",
+    apiBaseUrl: "https://delivery-chat-api.up.railway.app",
   });
 });
 ```

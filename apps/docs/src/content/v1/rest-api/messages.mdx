@@ -22,7 +22,7 @@ Sends a message to a conversation. The conversation must be in `pending` or `act
 ### cURL Example
 
 ```bash
-curl -X POST https://api.deliverychat.online/api/v1/conversations/conv-uuid/messages \
+curl -X POST https://delivery-chat-api.up.railway.app/api/v1/conversations/conv-uuid/messages \
   -H "Authorization: Bearer dk_live_your_api_key" \
   -H "X-App-Id: your-app-id" \
   -H "X-Visitor-Id: 550e8400-e29b-41d4-a716-446655440000" \
@@ -74,7 +74,7 @@ Returns paginated messages for a conversation. Soft-deleted messages are exclude
 ### cURL Example
 
 ```bash
-curl "https://api.deliverychat.online/api/v1/conversations/conv-uuid/messages?limit=50&offset=0" \
+curl "https://delivery-chat-api.up.railway.app/api/v1/conversations/conv-uuid/messages?limit=50&offset=0" \
   -H "Authorization: Bearer dk_live_your_api_key" \
   -H "X-App-Id: your-app-id" \
   -H "X-Visitor-Id: 550e8400-e29b-41d4-a716-446655440000" \
@@ -141,7 +141,7 @@ Edits a message you sent. Subject to two constraints:
 ### cURL Example
 
 ```bash
-curl -X PATCH https://api.deliverychat.online/api/v1/conversations/conv-uuid/messages/msg-uuid \
+curl -X PATCH https://delivery-chat-api.up.railway.app/api/v1/conversations/conv-uuid/messages/msg-uuid \
   -H "Authorization: Bearer dk_live_your_api_key" \
   -H "X-App-Id: your-app-id" \
   -H "X-Visitor-Id: 550e8400-e29b-41d4-a716-446655440000" \
@@ -188,7 +188,7 @@ Soft-deletes a message. Same constraints as edit: sender ownership and 15-minute
 ### cURL Example
 
 ```bash
-curl -X DELETE https://api.deliverychat.online/api/v1/conversations/conv-uuid/messages/msg-uuid \
+curl -X DELETE https://delivery-chat-api.up.railway.app/api/v1/conversations/conv-uuid/messages/msg-uuid \
   -H "Authorization: Bearer dk_live_your_api_key" \
   -H "X-App-Id: your-app-id" \
   -H "X-Visitor-Id: 550e8400-e29b-41d4-a716-446655440000" \

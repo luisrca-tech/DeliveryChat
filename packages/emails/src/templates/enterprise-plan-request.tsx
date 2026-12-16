@@ -86,11 +86,11 @@ export default function EnterprisePlanRequestEmail(
 
 EnterprisePlanRequestEmail.PreviewProps = {
   organizationName: "Delivery Chat HQ",
-  adminEmail: "admin@deliverychat.online",
+  adminEmail: "admin@example.com",
   memberCount: 24,
   enterpriseDetails: {
     fullName: "Taylor Nguyen",
-    email: "taylor@deliverychat.online",
+    email: "taylor@example.com",
     phone: "+1 (555) 010-2020",
     teamSize: 45,
     notes: "Looking for SSO + custom SLAs. Would like a demo next week.",

@@ -57,5 +57,5 @@ OrganizationInvitationEmail.PreviewProps = {
   inviterName: "Luis Felipe",
   organizationName: "Acme Corp",
   role: "operator",
-  inviteLink: "https://acme.deliverychat.online/accept-invitation/inv_abc123",
+  inviteLink: "https://delivery-chat-admin.vercel.app/accept-invitation?invitationId=inv_abc123&tenant=acme",
 } satisfies OrganizationInvitationEmailProps;
