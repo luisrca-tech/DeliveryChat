@@ -80,8 +80,7 @@ export default function RegisterForm() {
       description: "Welcome to Delivery Chat. Redirecting to your dashboard...",
     });
 
-    const adminUrl = getAdminUrl(data.subdomain);
-    const loginUrl = new URL(`${adminUrl}/login`);
+    const loginUrl = new URL(getAdminUrl(data.subdomain, "/login"));
     loginUrl.searchParams.set("redirect", "/onboarding/plans");
     loginUrl.searchParams.set(
       "message",
@@ -160,7 +159,7 @@ export default function RegisterForm() {
 
                   <div className="space-y-2">
                     <Label htmlFor="subdomain">
-                      Subdomain <span className="text-destructive">*</span>
+                      Workspace ID <span className="text-destructive">*</span>
                     </Label>
                     <div className="flex gap-2 items-center">
                       <Input
@@ -170,9 +169,6 @@ export default function RegisterForm() {
                         onChange={handleSubdomainChange}
                         className={errors.subdomain ? "border-destructive" : ""}
                       />
-                      <span className="text-sm text-muted-foreground whitespace-nowrap">
-                        .deliverychat.online
-                      </span>
                     </div>
                     {errors.subdomain ? (
                       <p className="text-sm text-destructive flex items-center gap-1">
@@ -181,7 +177,7 @@ export default function RegisterForm() {
                       </p>
                     ) : (
                       <p className="text-sm text-muted-foreground">
-                        This will be your unique identifier
+                        You will use it to open your dashboard
                       </p>
                     )}
                   </div>

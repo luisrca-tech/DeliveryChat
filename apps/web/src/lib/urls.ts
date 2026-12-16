@@ -1,3 +1,4 @@
+import { buildTenantAdminUrl } from "@repo/types";
 import { env } from "../env.js";
 
 export function isDevelopment(): boolean {
@@ -19,17 +20,6 @@ function normalizeUrl(raw: string | undefined): string {
   return raw.replace(/\/+$/, "");
 }
 
-function applyTenantToTemplate(template: string, tenant: string): string {
-  const normalized = normalizeUrl(template);
-  if (normalized.includes("[tenant]")) {
-    return normalized.replaceAll("[tenant]", tenant);
-  }
-  if (normalized.includes("<tenant>")) {
-    return normalized.replaceAll("<tenant>", tenant);
-  }
-  return normalized;
-}
-
 const RESERVED_ADMIN_HOST_PREFIXES = ["api.", "api-dev.", "www."] as const;
 
 function assertAdminHostNotReserved(host: string): void {
@@ -43,7 +33,15 @@ function assertAdminHostNotReserved(host: string): void {
   }
 }
 
-export function getAdminUrl(tenant: string): string {
+/**
+ * Absolute admin URL for `tenant` and `path`. PUBLIC_ADMIN_URL decides the
+ * shape (see packages/types/src/tenant-url.ts):
+ * - `https://[tenant].example.com` → `https://acme.example.com/login`
+ * - `https://delivery-chat-admin.vercel.app` (or PUBLIC_ADMIN_TENANT_MODE=query)
+ *   → `https://delivery-chat-admin.vercel.app/login?tenant=acme`
+ * - `https://example.com` → `https://acme.example.com/login`
+ */
+export function getAdminUrl(tenant: string, path = "/"): string {
   const safeTenant = tenant.toLowerCase().trim();
   const adminUrl = import.meta.env.PUBLIC_ADMIN_URL as string | undefined;
 
@@ -53,22 +51,30 @@ export function getAdminUrl(tenant: string): string {
     window.location.hostname === "127.0.0.1" ||
     window.location.hostname.endsWith(".localhost")
   ) {
-    return `http://${safeTenant}.localhost:3000`;
+    return buildTenantAdminUrl({
+      adminUrl: "http://[tenant].localhost:3000",
+      tenant: safeTenant,
+      path,
+    });
   }
 
   if (!adminUrl) {
     throw new Error("PUBLIC_ADMIN_URL is required to build admin URL");
   }
 
-  const templated = applyTenantToTemplate(adminUrl, safeTenant);
-  if (templated !== normalizeUrl(adminUrl)) {
-    const resolved = new URL(templated);
-    assertAdminHostNotReserved(resolved.host);
-    return templated;
-  }
-  const base = new URL(normalizeUrl(adminUrl));
-  assertAdminHostNotReserved(base.host);
-  return `${base.protocol}//${safeTenant}.${base.host}`;
+  const configuredHost = new URL(
+    normalizeUrl(adminUrl)
+      .replaceAll("[tenant]", safeTenant)
+      .replaceAll("<tenant>", safeTenant),
+  ).host;
+  assertAdminHostNotReserved(configuredHost);
+
+  return buildTenantAdminUrl({
+    adminUrl: normalizeUrl(adminUrl),
+    tenant: safeTenant,
+    path,
+    mode: import.meta.env.PUBLIC_ADMIN_TENANT_MODE as string | undefined,
+  });
 }
 
 export function getApiUrl(): string {
@@ -109,7 +115,7 @@ export function getWidgetScriptUrl(): string {
  * LinkedInBot require absolute URLs and only ever fetch production, so this
  * is intentionally fixed rather than environment-derived.
  */
-const SITE_URL_PRODUCTION = "https://www.deliverychat.online";
+const SITE_URL_PRODUCTION = "https://delivery-chat-web.vercel.app";
 
 export function getSiteUrl(): string {
   return SITE_URL_PRODUCTION;
@@ -125,7 +131,7 @@ export function getAbsoluteUrl(path: string): string {
 }
 
 const DOCS_URL_LOCAL = "http://localhost:3003";
-const DOCS_URL_PRODUCTION = "https://docs.deliverychat.online/";
+const DOCS_URL_PRODUCTION = "https://delivery-chat-docs.vercel.app/";
 
 export function getDocumentationUrl(): string {
   if (import.meta.env.DEV) {
