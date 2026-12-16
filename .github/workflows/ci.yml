@@ -7,9 +7,10 @@ on:
     branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # Only supersede PR runs: every push to main keeps its own result for
-  # Railway's "Wait for CI".
+  # PR runs share a group per ref and supersede each other; each push to main
+  # gets its own group (per SHA) so every commit keeps a result for Railway's
+  # "Wait for CI".
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

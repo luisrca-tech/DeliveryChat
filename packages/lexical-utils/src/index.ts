@@ -59,7 +59,8 @@ function serializeNode(node: LexicalNode, insideCodeBlock = false): string {
       return `<p>${serializeChildren(node)}</p>`;
 
     case "heading": {
-      const tag = node.tag ?? "h1";
+      // Only h1-h6: the tag comes from untrusted JSON and is not escaped.
+      const tag = /^h[1-6]$/.test(node.tag ?? "") ? node.tag : "h1";
       return `<${tag}>${serializeChildren(node)}</${tag}>`;
     }
 
@@ -98,7 +99,8 @@ function serializeNode(node: LexicalNode, insideCodeBlock = false): string {
           ? ` href="${escapeHtml(node.url)}"`
           : "";
       const target = node.target ? ` target="${escapeHtml(node.target)}"` : "";
-      const rel = node.rel ? ` rel="${escapeHtml(node.rel)}"` : "";
+      const relValue = node.rel || (node.target ? "noopener noreferrer" : "");
+      const rel = relValue ? ` rel="${escapeHtml(relValue)}"` : "";
       return `<a${href}${target}${rel}>${serializeChildren(node)}</a>`;
     }
 
